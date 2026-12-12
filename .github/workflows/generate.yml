@@ -32,10 +32,31 @@ jobs:
           extra-flavors: ribose
 
       - name: Metanorma generate site
+        id: build
         uses: actions-mn/build-and-publish@v2
         with:
           agree-to-terms: true
-          destination: gh-pages
+          destination: default
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add legacy /docs tutorial redirects
+        run: |
+          site="${{ steps.build.outputs.site-path }}"
+          for slug in simple-tutorial annotations associations class-enum-abstract-entities code-comments; do
+            mkdir -p "$site/$slug"
+            {
+              echo '<!doctype html><title>Redirecting to: https://www.lutaml.org/guide/'"$slug"'/</title>'
+              echo '<meta http-equiv="refresh" content="0;url=https://www.lutaml.org/guide/'"$slug"'/">'
+              echo '<meta name="robots" content="noindex">'
+              echo '<link rel="canonical" href="https://www.lutaml.org/guide/'"$slug"'/">'
+              echo '<body><a href="https://www.lutaml.org/guide/'"$slug"'/">Redirecting from /docs/'"$slug"'/</a></body>'
+            } > "$site/$slug/index.html"
+          done
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.build.outputs.site-path }}
 
   deploy:
     if: ${{ github.ref == 'refs/heads/main' }}
