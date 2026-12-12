@@ -38,6 +38,10 @@ jobs:
           agree-to-terms: true
           destination: default
           token: ${{ secrets.GITHUB_TOKEN }}
+          # The action uploads its own artifact even with destination=default;
+          # name it differently so the artifact with redirects below is the
+          # one deployed as "github-pages".
+          artifact-name: site-base
 
       - name: Add legacy /docs tutorial redirects
         run: |
