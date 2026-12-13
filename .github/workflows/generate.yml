@@ -45,7 +45,9 @@ jobs:
 
       - name: Add legacy /docs tutorial redirects
         run: |
-          site="${{ steps.build.outputs.site-path }}"
+          # The generated site lives in the action's output-dir (default _site).
+          # The site-path output resolves to the SOURCE dir (.), not the output.
+          site="_site"
           for slug in simple-tutorial annotations associations class-enum-abstract-entities code-comments; do
             mkdir -p "$site/$slug"
             {
@@ -56,11 +58,12 @@ jobs:
               echo '<body><a href="https://www.lutaml.org/guide/'"$slug"'/">Redirecting from /docs/'"$slug"'/</a></body>'
             } > "$site/$slug/index.html"
           done
+          test -f "$site/index.html"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ steps.build.outputs.site-path }}
+          path: _site
 
   deploy:
     if: ${{ github.ref == 'refs/heads/main' }}
