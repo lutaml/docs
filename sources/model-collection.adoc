@@ -398,7 +398,7 @@ end
 Keyed collections store instances with unique keys.
 
 WARNING: Keyed collections were previously handled through
-https://github.com/lutaml/lutaml-model#collection-with-keyed-elements-keyed-collection[Collection with keyed elements (keyed collection)].
+https://github.com/lutaml/lutaml#collection-with-keyed-elements-keyed-collection[Collection with keyed elements (keyed collection)].
 However, this new mechanism is much easier to understand.
 
 In key-value serialization formats, a key can be used to uniquely identify each

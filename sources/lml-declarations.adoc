@@ -91,7 +91,7 @@ class Widget {
 | `map "{wire}", to: "{attribute}"` | a wire-name entry; `{wire}` is the serialized key, `{attribute}` the model attribute
 |===
 
-The compiler emits the corresponding lutaml-model mapping block. Multiple `mapping` blocks may appear; each format is emitted once.
+The compiler emits the corresponding lutaml mapping block. Multiple `mapping` blocks may appear; each format is emitted once.
 
 == Instance-type override (`isa`)
 
@@ -128,7 +128,7 @@ attribute originator {
 *absent* — an explicit nil stays explicit. A declared literal wins over the
 optional-marker nil implied by a `0..1` cardinality.
 `render_nil {true|false}`:: nil policy on serialization; the name mirrors the
-lutaml-model mapping option, and the compiler applies it to the key-value
+lutaml mapping option, and the compiler applies it to the key-value
 mapping rules.
 
 == Derived fields
@@ -170,7 +170,7 @@ them.
 |===
 
 Registration defines `from_{format}` on the compiled model, and the format
-is registered in the single lutaml-model `FormatRegistry`. A `models`-block `string_format` acts as the default for classes without their own.
+is registered in the single lutaml `FormatRegistry`. A `models`-block `string_format` acts as the default for classes without their own.
 
 == Enum member payloads
 

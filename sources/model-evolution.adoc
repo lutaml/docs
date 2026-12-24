@@ -103,9 +103,9 @@ models PubidModels version "1.0.0" {
 This is recorded on `Document#model_versions` (name -> version) and is
 the single source of truth for the model schema version.
 
-== Runtime model evolution (lutaml-model DSL)
+== Runtime model evolution (lutaml DSL)
 
-The LML governance above governs the *artifact*. The lutaml-model Ruby
+The LML governance above governs the *artifact*. The lutaml Ruby
 DSL implements the *runtime* counterpart: models declare their version,
 families of versioned classes share a document detector, and explicit
 wire-level steps migrate documents between versions.

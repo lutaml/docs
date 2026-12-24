@@ -26,16 +26,16 @@ United Kingdom
 
 == Introduction
 
-This document specifies how lutaml-model implements XML namespace handling,
+This document specifies how lutaml implements XML namespace handling,
 including namespace inheritance, prefix resolution, and attribute namespace
 management. It serves as both a technical specification and a practical guide
-for developers using lutaml-model's XML namespace capabilities.
+for developers using lutaml's XML namespace capabilities.
 
 == Scope
 
 This document specifies:
 
-* XML namespace handling in lutaml-model
+* XML namespace handling in lutaml
 * Namespace inheritance and resolution rules
 * Prefix management and attribute namespace handling
 * Best practices and common patterns for namespace usage
@@ -1051,7 +1051,7 @@ Results in:
 
 === Automatic namespace merging
 
-When multiple prefixes map to the same namespace URI, lutaml-model automatically merges them to use a single prefix declaration. This optimization reduces XML verbosity and improves namespace management.
+When multiple prefixes map to the same namespace URI, lutaml automatically merges them to use a single prefix declaration. This optimization reduces XML verbosity and improves namespace management.
 
 [source,ruby]
 ----
