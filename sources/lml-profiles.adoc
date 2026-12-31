@@ -1,0 +1,1182 @@
+= LutaML -- Language Profiles and Interchange
+:edition: 1.0
+:doctype: standard
+:docnumber: LutaML Profile 1
+:status: working-draft
+:security: unrestricted
+:committee: LutaML
+:committee-type: technical
+:imagesdir: images
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:fullname: Ronald Tse
+:surname: Tse
+:givenname: Ronald
+:affiliation: Ribose
+:local-cache-only:
+:data-uri-image:
+:publisher: Ribose Inc.
+:pub-address: 167-169 Great Portland Street + \
+5th Floor + \
+London + \
+W1W 5PF + \
+United Kingdom
+
+[[lml-profiles-scope]]
+== Scope
+
+This document specifies the canonical LML *profile and interchange contract*:
+how a language profile -- a named, versioned set of language-specific
+constructs such as Primmel's requirements and processes or Selagraph's
+document model graph -- is declared, encoded, carried, versioned, and
+preserved as canonical LML.
+
+A language profile is not a dialect of LML. It is a model, written in
+standard LML, that types the profile's constructs and instances. The LML
+grammar of RS 3001 and the declaration constructs of RS 3010 carry the whole
+of a profile document; this document defines the naming, manifest,
+declaration, preservation, canonical-form, conformance, and release rules
+that let any conforming LML processor carry a profile document without
+understanding it.
+
+This document is a companion standard to
+https://www.lutaml.org/docs/documents/lutaml-lang.html[RS 3001 -- LutaML
+Language] and
+https://www.lutaml.org/docs/documents/lml-declarations.html[RS 3010 -- LutaML
+LML declarations]. Where a provision of this document conflicts with RS 3001,
+RS 3001 governs. The edition lifecycle, conformance vocabulary, and evidence
+rules are those of
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1];
+the shared canonical-identity and round-trip laws are those of
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+The initial profiles governed by this contract are the Primmel language
+profile and the Selagraph language profile. Their full construct mappings are
+specified by their owning projects (see <<lml-profiles-migration>> and the
+related work in <<lml-profiles-fixtures>>).
+
+[[lml-profiles-grammar-invariance]]
+=== Grammar invariance
+
+This document adds no keyword, token, or production to the LML grammar. No
+language-specific keyword is introduced into LML, and adding a language
+profile is adding a profile model package and a manifest, never a parser
+change. Every construct used by a profile document is a standard LML
+construct defined in RS 3001 and RS 3010: the `lml` language-version prologue,
+`require` and `include`, `namespace` (`uri`, `prefix`), `models`, `package`,
+`class`, `enum`, `data_type`, `attribute`, `mapping`, `string_format`,
+`instance` and `instances`, `ref:`, and the instance value forms.
+
+An implementation that finds it cannot express a profile construct with these
+constructs shall not extend the LML grammar for the profile; it shall propose
+a change to RS 3001 under the change process of LutaML Policy 1. A profile
+version bump is never a grammar change.
+
+== Normative references
+
+* RS 3001 -- LutaML Language
+* RS 3010 -- LutaML LML declarations
+* LutaML Policy 1 -- Specification Family Governance, Editions and
+  Conformance Policy
+* LutaML TR 1 -- Lens Laws, Canonical Identity and Conformance Semantics
+* RS 3007 -- LutaML Model Evolution
+
+[[lml-profiles-terms]]
+== Terms and definitions
+
+=== language profile
+
+a named, versioned set of language-specific constructs expressed as a
+canonical LML profile model under a profile namespace, with a profile manifest
+
+=== profile name
+
+the stable lower-case identifier of a language profile (for example
+`primmel` or `selagraph`), used in `require "<name>/<version>"` and in the
+manifest `name` attribute
+
+=== profile namespace
+
+the prefix and absolute URI under which a profile's classes are declared and
+referenced; the reserved pairs are listed in <<lml-profiles-namespaces>>
+
+=== reserved namespace
+
+a prefix and URI pair assigned by this document to a profile; reserved
+prefixes may not be bound to other URIs and reserved URIs may not be bound to
+other prefixes
+
+=== profile model package
+
+an LML `models` (or `package`) declaration, named by the profile's namespace
+prefix, that declares the profile manifest class `<prefix>::Profile` and the
+profile's construct classes, enums, data types, attributes, and mappings
+
+=== profile manifest
+
+a canonical LML instance of the class `<prefix>::Profile` that carries the
+profile's name, version, namespace, URI, optional evaluator, and construct
+list
+
+=== construct
+
+a class, enum, data type, attribute, or mapping declared in a profile model
+package and named in the manifest `constructs` list; a document uses a
+construct by declaring an instance of it (or of a type that uses it)
+
+=== evaluator
+
+the semantics provider named by the optional manifest `evaluator` attribute;
+the provider that may execute the profile's semantics
+
+=== owning processor
+
+a processor that implements the own-profile round-trip conformance class for
+a profile (see <<lml-profiles-conformance-classes>>)
+
+=== foreign processor
+
+a processor that conforms to core LML but does not own a profile named by a
+document
+
+=== profile document
+
+an LML document that declares one or more profile requirements with
+`require "<name>/<version>"` and their namespaces, and uses that profile's
+constructs
+
+=== preserve-and-round-trip
+
+parse, preserve, and re-emit a profile document without dropping, renaming,
+reordering, or reinterpreting any profile data
+
+=== profile-equivalence
+
+the relation under which two documents have the same core LML model and the
+same profile data: the same profile declarations and instances, the same
+attribute states (absent, `null`, present-empty, or value, per RS 3001 Annex:
+Value semantics), the same references, and the same namespace bindings
+
+[[lml-profiles-model]]
+== Profile model
+
+[[lml-profiles-namespaces]]
+=== Profile namespaces
+
+[cols="1,1,2,1",options="header"]
+|===
+| Profile | Prefix | Namespace URI | Profile name
+
+| Primmel
+| `primmel`
+| `urn:primmel:vocab:`
+| `primmel`
+
+| Selagraph
+| `selm`
+| `https://www.selagraph.org/ns/selm#`
+| `selagraph`
+|===
+
+The reserved namespaces are normative. A profile document that binds a
+reserved prefix shall bind it to the reserved URI; a reserved prefix bound to
+any other URI is a conflict (`LML-PROF-CONFLICT`). A profile that is not
+listed in the table shall use a namespace prefix and absolute URI that it
+owns; a profile shall not bind another profile's prefix or URI. Adding a
+reserved namespace pair to this table is a change to this document and is the
+repository owner's decision.
+
+The profile name and the namespace prefix are distinct fields. The Selagraph
+profile is named `selagraph` with prefix `selm`; its requirement is
+`require "selagraph/1.0"` and its namespace declaration binds the prefix
+`selm` to `https://www.selagraph.org/ns/selm#`. The Primmel profile uses the
+same string for both: name `primmel`, prefix `primmel`, requirement
+`require "primmel/1.0"`.
+
+Namespaces are declared with the standard LML `namespace` declaration of
+RS 3010:
+
+[source,lml]
+----
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+
+The declaration block name is a local reference name. Its canonical form is
+`<PrefixPascal>Namespace`, where `<PrefixPascal>` is the prefix with its first
+letter capitalized (`PrimmelNamespace`, `SelmNamespace`, `AcmeNamespace` for
+an `acme` profile). The `uri` and `prefix` values are the identity of the
+namespace.
+
+[[lml-profiles-manifest]]
+=== Profile manifest
+
+Every profile model package shall declare a class named `Profile`, so that
+`<prefix>::Profile` is a class of the package. The `Profile` class has the
+following attributes. These six attribute names are fixed by this contract:
+
+[cols="1,1,1,3",options="header"]
+|===
+| Attribute | Type | Cardinality | Meaning
+
+| `name`
+| String
+| 1
+| the profile name; lower-case `[a-z][a-z0-9-]*`; equal to the name segment of `require "<name>/<version>"`
+
+| `version`
+| String
+| 1
+| the profile version, a dotted numeric string `[0-9]+(?:\.[0-9]+)+`; equal to the version segment of `require "<name>/<version>"`
+
+| `namespace`
+| String
+| 1
+| the profile namespace prefix bound to the profile's URI
+
+| `uri`
+| String
+| 1
+| the absolute namespace URI bound to the prefix
+
+| `evaluator`
+| String
+| 0..1
+| the semantics provider identifier; absent for a declarative profile with no executable semantics
+
+| `constructs`
+| String
+| 1..n
+| the qualified construct names `<prefix>::<Class>` the profile exposes; each shall resolve to a class declared in the profile model package, without duplicates
+|===
+
+A profile package carries exactly one manifest instance per profile version it
+defines. The manifest is a canonical LML instance of `<prefix>::Profile`:
+
+[source,lml]
+----
+instance "primmel" primmel::Profile {
+  name = "primmel"
+  version = "1.0"
+  namespace = "primmel"
+  uri = "urn:primmel:vocab:"
+  evaluator = "primmel-runtime"
+  constructs = ["primmel::Check", "primmel::Requirement"]
+}
+----
+
+The instance name is the profile name. The attributes are written in the
+order `name`, `version`, `namespace`, `uri`, `evaluator` (when present),
+`constructs`. The `constructs` list is sorted ascending and contains no
+duplicates.
+
+A manifest that omits a required attribute, carries an invalid value, or names
+a construct that does not resolve to a class of the profile model package is
+invalid (`LML-PROF-MANIFEST-INVALID` or `LML-PROF-CONSTRUCT-UNKNOWN`).
+An invalid manifest is still preserved for interchange under
+<<lml-profiles-unknown>>, but a processor shall not treat it as a valid
+manifest or execute the profile's semantics on its strength.
+
+A document that defines a profile inline carries both the profile model
+package and its manifest. A document that only uses a profile declares the
+requirement and namespace of <<lml-profiles-declaration>> and does not repeat
+the manifest; if it repeats a manifest for that profile, the repeated manifest
+shall be identical to the profile package's manifest, or the document has a
+conflict (`LML-PROF-CONFLICT`).
+
+=== Constructs and the evaluator
+
+A profile's constructs are the classes, enums, data types, attributes, and
+mappings declared in its profile model package and named in the manifest
+`constructs` list. They are declared with standard LML constructs only
+(classes with attributes, enums, data types, mappings, string formats). A
+profile may use every standard LML construct; it may not introduce syntax.
+
+The manifest `evaluator` attribute is optional. When it is absent the profile
+is declarative: the document carries data, and no executable semantics are
+claimed. When it is present, the value names the semantics provider
+(`[A-Za-z0-9][A-Za-z0-9._-]*`). LML does not define the semantics of an
+evaluator and no conforming processor may infer them: execution belongs to the
+named provider or is refused under <<lml-profiles-unknown>>.
+
+[[lml-profiles-declaration]]
+== Declaring a profile in a document or package
+
+A document or package that uses a profile declares the requirement and the
+namespace binding for that profile. Both declarations use core LML constructs.
+
+=== Requirement
+
+[source,lml]
+----
+require "primmel/1.0"
+----
+
+A requirement is an LML `require` declaration whose string argument has the
+form `<name>/<version>`, where `<name>` is the manifest `name` and
+`<version>` is the manifest `version`. The match is exact: a document
+requiring `primmel/1.0` shall resolve to the profile package whose manifest has
+`name = "primmel"` and `version = "1.0"`. A processor shall not silently
+substitute a different version or upgrade the requirement.
+
+A document requires one profile per required `(name, version)` pair. Multiple
+requirements appear as consecutive `require` statements in the top require
+block of the document, sorted ascending by their full string. A missing
+profile or version is reported as `LML-PROF-UNKNOWN-PROFILE`; for a foreign
+processor this is a warning that accompanies preservation, not a parse
+failure.
+
+=== Namespace declaration
+
+[source,lml]
+----
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+
+The namespace declaration binds the profile prefix to the profile URI. Its
+`prefix` and `uri` shall equal the manifest `namespace` and `uri`. A document
+that requires a profile shall declare its namespace. A document that binds a
+prefix to two different URIs, declares two different URIs for one profile
+name, or declares the same profile version twice has a conflict
+(`LML-PROF-CONFLICT`).
+
+=== Profile package layout
+
+A profile package is an LML document containing the profile prologue, the
+profile namespace declaration, the profile model package, and the profile
+manifest instance. The conventional path of a profile package is
+`<name>/<version>/profile.lml`; documents that use the profile are LML
+documents (for example `.lml`). File layout is informative; the requirement,
+manifest, and namespace identities are normative.
+
+=== Capability query
+
+A processor shall be able to report, in a machine-readable form, which profile
+names and versions it owns and which evaluator identifiers it implements or
+can delegate to. A processor that does not implement a profile or evaluator
+shall report it as unsupported; absence of a capability declaration is not a
+claim of support. See the executable-semantics class in
+<<lml-profiles-conformance-classes>>.
+
+[[lml-profiles-unknown]]
+== Unknown and foreign profiles
+
+A processor that does not own a profile required by a document is a foreign
+processor for that profile. The contract applies whether the profile is
+unknown to the processor or merely not one of its own profiles.
+
+=== Preservation
+
+A foreign processor shall parse a well-formed profile document, whether or
+not it knows the profile, and shall preserve and re-emit all profile data:
+
+* profile model package declarations: `models` and `package` declarations,
+  classes, enums, data types, attributes, enum values, mappings, string
+  formats, and namespaces;
+* profile manifest instances, including unknown attributes and values;
+* instances of profile classes nested at any depth in `instances` blocks and
+  as attribute values;
+* attribute states: absent attributes, explicit `null`, present-empty
+  strings, and values;
+* list order and declaration order as required by <<lml-profiles-canonical>>;
+* `ref:` references, including references across instances and collections;
+* `require` statements and namespace declarations.
+
+The preserved document shall be profile-equivalent to the input:
+`load(dump(load(d))) ≡ load(d)` in the sense of <<lml-profiles-canonical>>.
+A foreign processor shall not drop, rename, or rewrite a profile construct,
+attribute, value, or reference. The only permitted rewriting is the canonical
+rendering of the standard LML constructs under the canonical-form rules.
+
+=== Non-reinterpretation
+
+A foreign processor shall not silently reinterpret profile data:
+
+* a class or instance in a profile namespace shall not be treated as a core
+  LML class, as a class of another profile, or as an ad hoc keyword;
+* a reserved or declared prefix shall not be rebound to another URI;
+* an unknown attribute, enum member, or construct shall not be discarded or
+  coerced into a known attribute;
+* profile semantics shall not be guessed from the class name, attribute name,
+  or document content.
+
+=== Delegation and refusal of execution
+
+Semantics belong to the evaluator named in the manifest. A processor shall
+not execute the semantics of a profile it does not own. When execution or
+evaluation of a document is requested, a processor shall either:
+
+. delegate the execution to the evaluator named in the manifest, only when
+  the caller has explicitly enabled delegation to that provider; or
+. refuse execution with a structured diagnostic naming the profile, version,
+  namespace, URI, and, where known, the unsupported evaluator.
+
+Refusal applies to the execution operation only. Parsing, preservation,
+re-emission, and canonicalization remain available for a foreign profile,
+unless the caller explicitly requests a strict validation mode; even in strict
+mode a processor shall report a structured diagnostic rather than silently
+alter the document.
+
+=== Mixed-profile documents
+
+A document may require and use several profiles. A foreign processor preserves
+the data of every profile and of the core model. Execution of a mixed-profile
+document requires an implementation or explicit delegation for every profile
+whose semantics the execution touches; if any required profile or evaluator is
+unavailable, the processor refuses execution with a diagnostic naming the
+missing capability, while the interchange operations continue to succeed.
+
+=== Diagnostics
+
+Diagnostics are structured records. A prose message alone is not a conforming
+diagnostic. A conforming diagnostic record has the following fields:
+
+[cols="1,3",options="header"]
+|===
+| Field | Meaning
+
+| `code`
+| one of the diagnostic codes below
+| `severity`
+| `warning` or `error`
+| `operation`
+| `parse`, `canonicalize`, `validate`, or `execute`
+| `profile`
+| the profile name from the requirement or manifest
+| `version`
+| the required profile version
+| `namespace`
+| the profile namespace prefix
+| `uri`
+| the namespace URI
+| `location`
+| optional source span (line and column) of the offending construct
+| `message`
+| human-readable description
+| `delegation`
+| optional evaluator identifier when a delegation route exists
+|===
+
+[cols="1,3,1",options="header"]
+|===
+| Code | Meaning | Severity
+
+| `LML-PROF-UNKNOWN-PROFILE`
+| the required profile name and version are not available to the processor.
+  A warning when the document is preserved for interchange; an error when the
+  requested operation (execution or validation) requires the profile.
+| warning or error
+
+| `LML-PROF-UNKNOWN-EVALUATOR`
+| the profile's declared evaluator is not implemented, authorized, or
+  delegated by the processor.
+| error (execution)
+
+| `LML-PROF-CONFLICT`
+| duplicate or conflicting profile versions, conflicting manifests, or a
+  reserved prefix bound to a different URI.
+| error
+
+| `LML-PROF-MANIFEST-INVALID`
+| a manifest omits a required attribute or carries an invalid value.
+| error (validation or execution; the document remains preserveable)
+
+| `LML-PROF-CONSTRUCT-UNKNOWN`
+| a manifest construct entry does not resolve to a class declared in the
+  profile model package.
+| error (validation or execution of the profile)
+|===
+
+[[lml-profiles-canonical]]
+== Canonical form
+
+The canonical form of a profile document is the canonical form of RS 3001
+applied to all core LML constructs, with the profile rules of this section.
+Canonical form is normative for profile documents: it is deterministic and a
+fixed point.
+
+The canonical rendering observes the following rules in addition to those of
+https://www.lutaml.org/docs/documents/lutaml-lang.html#rs3001-canonical-form[RS 3001].
+
+Member order.::
+
+The language-version prologue (`lml "1.0"`) when present comes first. The
+`require` statements come next as a contiguous block, sorted ascending by
+their full string `<name>/<version>`. Namespace declarations follow, sorted
+ascending by prefix. Then `models` and `package` declarations, classes, enums,
+data types, mappings, and other model declarations in the RS 3001 order, and
+last the instances. Within the instances group a profile manifest instance
+precedes instances of that profile's construct classes.
+
+Namespace form.::
+
+A namespace declaration has the block form with `uri` then `prefix`:
+
+[source,lml]
+----
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+
+The block name is `<PrefixPascal>Namespace`, the prefix with its first letter
+capitalized.
+
+Manifest form.::
+
+A manifest instance is `instance "<name>" <prefix>::Profile { ... }` with the
+attributes `name`, `version`, `namespace`, `uri`, `evaluator` (when present),
+`constructs`. The `constructs` list is sorted ascending and has no duplicates.
+
+Foreign profile data.::
+
+Profile data of a profile the processor does not own is canonicalized by the
+core rules only. The processor shall not reorder members of foreign
+declarations beyond what the core rules require, shall not reorder instance
+attributes, and shall preserve absent, `null`, present-empty, and value
+states exactly.
+
+Layout and quoting.::
+
+Indentation is two spaces per level; one blank line separates members at
+every level; a document ends with a single trailing newline; values and keys
+quote as defined in RS 3001.
+
+Canonicalization law.::
+
+Let `load(d)` be the document model of a well-formed document `d`,
+`dump(m)` the canonical rendering of a document model, and `C(d) =
+dump(load(d))`. For every well-formed document `d`, including a document that
+requires an unknown profile:
+
+* determinism: if `d1` and `d2` have the same document model then
+  `C(d1) = C(d2)`;
+* idempotence: `C(C(d)) = C(d)`;
+* semantic fixed point: `load(C(d)) ≡ load(d)` in profile-equivalence;
+* lossless preservation: `C(d)` contains every declaration, instance,
+  attribute state, reference, and namespace binding of `d` for every profile,
+  known or unknown.
+
+The canonical form is the same law profile as the shared canonical identity
+of https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+[[lml-profiles-conformance-classes]]
+== Conformance classes
+
+This document defines four conformance classes. A claim names the edition,
+the classes claimed, the evidence relied on, and the stabilisation status of
+the edition under LutaML Policy 1.
+
+[cols="1,2,4,1",options="header"]
+|===
+| # | Class | Definition | Prerequisites
+
+| 1
+| Core LML conformance
+| Parses, validates, and canonicalizes core LML per RS 3001 and RS 3010,
+  including the declaration constructs, without profile knowledge.
+| none
+
+| 2
+| Own-profile round-trip
+| For every profile the processor owns: validates the profile model package
+  and manifest, requirement and namespace consistency, and construct
+  resolution; rejects invalid or conflicting manifests with structured
+  diagnostics; preserves the profile's data and satisfies the canonical
+  fixed point for its own profile documents.
+| 1
+
+| 3
+| Foreign-profile preserve-and-round-trip
+| For any profile it does not own, including an unknown profile: parses,
+  preserves, and re-emits all profile data losslessly; never silently
+  reinterprets profile data; delegates or refuses execution with a structured
+  diagnostic; handles mixed-profile documents and diagnoses conflicts.
+| 1
+
+| 4
+| Executable-semantics capability declaration
+| Publishes a machine-readable capability record naming each profile name and
+  version and each evaluator identifier it implements; evaluates only
+  profiles whose evaluator it implements or is explicitly delegated; refuses
+  unknown evaluators with `LML-PROF-UNKNOWN-EVALUATOR` or
+  `LML-PROF-UNKNOWN-PROFILE`; never executes foreign semantics implicitly.
+| 1, 3
+|===
+
+Classes 2 and 3 are independent of each other; both presuppose class 1.
+Class 4 presupposes class 3. A processor shall not claim class 2, 3, or 4 for
+a document surface it cannot round-trip.
+
+[[lml-profiles-versioning]]
+== Versioning and co-release
+
+=== Version format and owner decision
+
+A profile version is a dotted numeric string `<major>.<minor>[.<patch>...]`.
+The first component is the major version; the second is the minor version;
+further components are revisions. The version value, and any edition number of
+a profile's own specification, is the profile owner's decision. This document
+defines the version format and the compatibility rules below; it does not
+assign a version number to any profile.
+
+=== Change classes
+
+[cols="1,2,3",options="header"]
+|===
+| Class | Definition | Effect
+
+| Revision `x.y.(z+1)`
+| Editorial or fixture change with no change to constructs or semantics.
+| Same profile compatibility; manifest `version`, fixtures, and package
+  update together.
+
+| Minor `x.(y+1)`
+| Backward-compatible addition: new classes, optional attributes, new enum
+  members, new constructs.
+| Documents valid for `x.y` remain valid for `x.(y+1)` after updating the
+  requirement and manifest version; no construct is removed, renamed, or
+  retyped.
+
+| Major `(x+1).0`
+| Breaking change: removal or rename of a construct, attribute, or enum
+  member; type, cardinality, or meaning change; evaluator contract change.
+| Requires migration of documents and a major profile version.
+|===
+
+=== Co-release
+
+A profile release is one version string shared by all of the following
+artifacts, released together:
+
+* the profile model package and manifest;
+* the profile specification and construct mapping owned by the profile's
+  project;
+* the conformance fixture corpus for the profile;
+* the evaluator release, when the profile declares one.
+
+The profile package declares the LML language version it is written in with
+the `lml "1.0"` prologue of RS 3001. A profile release records the LML
+language version it targets. The profile version is independent of LML
+specification editions: a new LML edition that leaves the profile's constructs
+expressible does not require a profile version change, and a profile version
+change never changes the LML grammar. If a profile cannot be expressed without
+a grammar change, that is a change proposal to RS 3001 under LutaML Policy 1,
+not a profile release.
+
+The model-evolution rules of RS 3007 apply to the profile model package as a
+model; the manifest `version` is the profile's single source of version
+identity. If a profile model package also carries a `models ... version`
+declaration, that declaration shall be compatible with the manifest version.
+
+=== Reserved namespace governance
+
+The reserved namespace pairs in <<lml-profiles-namespaces>> are fixed by this
+document. A profile shall not reuse another profile's prefix or URI. Adding a
+new reserved namespace pair, or changing a reserved URI, is a change to this
+document and is the repository owner's decision. A profile that uses a
+non-reserved namespace owns that prefix and URI and is responsible for its
+stability under the same change-class rules.
+
+[[lml-profiles-migration]]
+== Migration and deprecation
+
+A language that predates this contract and has a bespoke surface (for
+example Primmel's `.prl`/`.primmel` grammar or Selagraph's syntax-v2 surface)
+migrates to canonical LML profile documents in the following steps.
+
+. Declare the profile model package under the profile's reserved namespace,
+  with the `Profile` class and the construct classes, enums, data types,
+  attributes, and mappings that encode the language's constructs.
+. Declare the profile manifest instance with `name`, `version`, `namespace`,
+  `uri`, optional `evaluator`, and the sorted `constructs` list.
+. Keep LML-native data constructs as core LML: classes, enums, data types,
+  attributes, instances, associations, namespaces, mappings, string formats,
+  models, `require`/`include`, and views remain standard LML.
+. Encode only the language-greater constructs as profile classes and
+  instances; reference them with `ref:` and qualified names.
+. Convert the language's documents to canonical LML profile documents with a
+  `require "<name>/<version>"` declaration and the profile namespace
+  declaration.
+. Update the language's parser and emitter so canonical LML is the
+  interchange interface; the legacy surface becomes a reader/converter behind
+  an explicit version flag for the duration of an owner-approved deprecation
+  window.
+. Publish conformance fixtures for the profile and replay them against the
+  core LML conformance suite.
+
+The migration does not add keywords to LML and does not alter the LML grammar.
+Legacy spellings are deprecated under the deprecation stages of
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-deprecation[LutaML
+Policy 1]; removal requires an explicit owner decision, and no new construct
+may be added only to the legacy surface once the profile is defined.
+
+=== Illustrative construct groupings
+
+[cols="1,2",options="header"]
+|===
+| Language | Constructs that become profile classes (illustrative)
+
+| Primmel
+| subjects, aspects, promises; requirements, limits, checks, invariants;
+  conformance tests; processes, steps, gateways, state machines; forms;
+  verdicts; evidence and registries; terms, notes, figures, tables;
+  passports; package manifests, editions, composition, maps; fragments and
+  workspaces. LML-native data constructs remain core LML.
+
+| Selagraph
+| document nodes, typed sections and blocks, expressions, rules and
+  assertions, projections, templates and views, and the document profile.
+  Model import and the LML-native model constructs remain core LML.
+|===
+
+The full construct mapping for Primmel is specified in
+https://github.com/primmel/spec/issues/107[primmel/spec#107]; full Selagraph
+LML support is specified in
+https://github.com/selagraph/selagraph-rs/issues/161[selagraph/selagraph-rs#161].
+The groupings above are illustrative and do not constrain those mappings.
+
+[[lml-profiles-examples]]
+== Worked examples
+
+The examples in this section are the canonical fixture corpus of this
+document, stored under `tools/fixtures/profiles/` in this repository
+(`E-PROFILE-EXAMPLES`). The fixture files are the authoritative copy.
+
+=== Primmel profile package and document
+
+Profile model package and manifest
+(`tools/fixtures/profiles/primmel/profile.lml`):
+
+[source,lml]
+----
+lml "1.0"
+
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+models primmel {
+  class Profile {
+    definition "Profile manifest of the Primmel language profile."
+
+    attribute name, String { cardinality 1 }
+    attribute version, String { cardinality 1 }
+    attribute namespace, String { cardinality 1 }
+    attribute uri, String { cardinality 1 }
+    attribute evaluator, String { cardinality 0..1 }
+    attribute constructs, String { cardinality 1..n }
+  }
+
+  class Requirement {
+    definition "A Primmel requirement."
+
+    attribute id, String { cardinality 1 }
+    attribute statement, String { cardinality 1 }
+    attribute check, Check { cardinality 0..1 }
+  }
+
+  class Check {
+    definition "An executable check attached to a Primmel requirement."
+
+    attribute id, String { cardinality 1 }
+    attribute expression, String { cardinality 1 }
+    attribute posture, String {
+      values { "mandatory", "recommended", "optional" }
+    }
+  }
+}
+
+instance "primmel" primmel::Profile {
+  name = "primmel"
+  version = "1.0"
+  namespace = "primmel"
+  uri = "urn:primmel:vocab:"
+  evaluator = "primmel-runtime"
+  constructs = ["primmel::Check", "primmel::Requirement"]
+}
+----
+
+Profile document (`tools/fixtures/profiles/primmel/document.lml`):
+
+[source,lml]
+----
+lml "1.0"
+require "primmel/1.0"
+
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances "PrimmelRequirements" {
+  instance "REQ_001" primmel::Requirement {
+    id = "REQ_001"
+    statement = "Every datum declares its type."
+    check = ref:(PrimmelRequirements.CHK_001)
+  }
+
+  instance "CHK_001" primmel::Check {
+    id = "CHK_001"
+    expression = "datum.type != null"
+    posture = "mandatory"
+  }
+}
+----
+
+=== Selagraph profile package and document
+
+Profile model package and manifest
+(`tools/fixtures/profiles/selm/profile.lml`):
+
+[source,lml]
+----
+lml "1.0"
+
+namespace SelmNamespace {
+  uri "https://www.selagraph.org/ns/selm#"
+  prefix "selm"
+}
+
+models selm {
+  class Profile {
+    definition "Profile manifest of the Selagraph language profile."
+
+    attribute name, String { cardinality 1 }
+    attribute version, String { cardinality 1 }
+    attribute namespace, String { cardinality 1 }
+    attribute uri, String { cardinality 1 }
+    attribute evaluator, String { cardinality 0..1 }
+    attribute constructs, String { cardinality 1..n }
+  }
+
+  class Document {
+    definition "A Selagraph document node in the model graph."
+
+    attribute id, String { cardinality 1 }
+    attribute title, String { cardinality 0..1 }
+    attribute sections, Section { cardinality 0..n }
+  }
+
+  class Section {
+    definition "A typed section of a Selagraph document."
+
+    attribute id, String { cardinality 1 }
+    attribute type, String { cardinality 1 }
+    attribute title, String { cardinality 0..1 }
+  }
+}
+
+instance "selagraph" selm::Profile {
+  name = "selagraph"
+  version = "1.0"
+  namespace = "selm"
+  uri = "https://www.selagraph.org/ns/selm#"
+  evaluator = "selagraph-engine"
+  constructs = ["selm::Document", "selm::Section"]
+}
+----
+
+Profile document (`tools/fixtures/profiles/selm/document.lml`):
+
+[source,lml]
+----
+lml "1.0"
+require "selagraph/1.0"
+
+namespace SelmNamespace {
+  uri "https://www.selagraph.org/ns/selm#"
+  prefix "selm"
+}
+
+instances "SelagraphGraph" {
+  instance "DOC_001" selm::Document {
+    id = "DOC_001"
+    title = "Sample Selagraph document"
+    sections = [ref:(SelagraphGraph.SECTION_001)]
+  }
+
+  instance "SECTION_001" selm::Section {
+    id = "SECTION_001"
+    type = "selm::Section"
+    title = "Scope"
+  }
+}
+----
+
+=== Mixed-profile document
+
+A document may use both profiles side by side
+(`tools/fixtures/profiles/mixed/document.lml`). The requirements are sorted
+ascending and each profile declares its namespace:
+
+[source,lml]
+----
+lml "1.0"
+require "primmel/1.0"
+require "selagraph/1.0"
+
+namespace PrimmelNamespace {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace SelmNamespace {
+  uri "https://www.selagraph.org/ns/selm#"
+  prefix "selm"
+}
+
+instances "MixedGraph" {
+  instance "REQ_001" primmel::Requirement {
+    id = "REQ_001"
+    statement = "Every Selagraph section declares its type."
+    check = ref:(MixedGraph.CHK_001)
+  }
+
+  instance "CHK_001" primmel::Check {
+    id = "CHK_001"
+    expression = "section.type != null"
+    posture = "mandatory"
+  }
+
+  instance "DOC_001" selm::Document {
+    id = "DOC_001"
+    title = "Mixed profile document"
+    sections = [ref:(MixedGraph.SECTION_001)]
+  }
+
+  instance "SECTION_001" selm::Section {
+    id = "SECTION_001"
+    type = "selm::Section"
+    title = "Scope"
+  }
+}
+----
+
+=== Unknown profile: preservation and execution refusal
+
+The following document requires the profile `acme/2.0`, which no processor in
+this contract owns (`tools/fixtures/profiles/unknown/document.lml`):
+
+[source,lml]
+----
+lml "1.0"
+require "acme/2.0"
+
+namespace AcmeNamespace {
+  uri "urn:acme:vocab:"
+  prefix "acme"
+}
+
+instances "AcmeWidgets" {
+  instance "ACME_001" acme::Widget {
+    id = "ACME_001"
+    label = "Preserved foreign widget"
+    flags = ["alpha", "beta"]
+  }
+}
+----
+
+A foreign processor shall parse this document, preserve the `acme` namespace,
+the `acme::Widget` instance, and its attributes and values, and re-emit it
+canonically, satisfying `load(dump(load(d))) ≡ load(d)`. It shall not treat
+`acme::Widget` as a core class or discard any attribute. If execution is
+requested, the processor refuses it and emits the structured diagnostic below
+(`tools/fixtures/profiles/unknown/expected-diagnostic.json`):
+
+[source,json]
+----
+{
+  "code": "LML-PROF-UNKNOWN-PROFILE",
+  "severity": "error",
+  "operation": "execute",
+  "profile": "acme",
+  "version": "2.0",
+  "namespace": "acme",
+  "uri": "urn:acme:vocab:",
+  "message": "Profile acme/2.0 is not implemented by this processor; execution refused, document preserved."
+}
+----
+
+The diagnostic is evidence of refusal of execution, not of parse failure:
+the document remains parsed, preserved, and re-emittable.
+
+[[lml-profiles-fixtures]]
+== Conformance fixtures, validation, and related work
+
+The fixture corpus under `tools/fixtures/profiles/` (`E-PROFILE-EXAMPLES`)
+contains the profile model package and manifest of each reserved profile
+(`primmel/profile.lml`, `selm/profile.lml`), a document for each profile
+(`primmel/document.lml`, `selm/document.lml`), a mixed-profile document
+(`mixed/document.lml`), and the unknown-profile document with its expected
+execution-refusal diagnostic (`unknown/document.lml`,
+`unknown/expected-diagnostic.json`).
+
+`tools/profile_contract_check.py` (`E-PROFILE-VALIDATOR`) validates the
+corpus using only the Python standard library. It checks:
+
+* the reserved namespace table and the profile manifest fields, value shapes,
+  construct resolution, and canonical ordering;
+* the `require` and namespace declarations of the document fixtures and their
+  agreement with the manifests;
+* qualified instance types against the profile construct classes and `ref:`
+  references against the declared instances;
+* the unknown-profile fixture and its diagnostic record, including that the
+  profile is not one the corpus defines;
+* grammar invariance: every declaration line in the corpus uses a core LML
+  keyword only;
+* the canonical-form invariants of <<lml-profiles-canonical>>: prologue,
+  require ordering, manifest field order, construct ordering, two-space
+  indentation, and a single trailing newline.
+
+The validator is a contract-invariant check in this repository; it is not a
+full LML parser or serializer, and it does not execute the cross-runtime
+load/dump/load fixed-point contract. That executable evidence is the scope of
+the related implementation work:
+
+* https://github.com/lutaml/lutaml/issues/2111[lutaml/lutaml#2111] --
+  parser, serializer, conformance fixtures, and unknown-profile preservation
+  in the canonical LML implementation;
+* https://github.com/lutaml/lutaml-rs/issues/205[lutaml/lutaml-rs#205] --
+  Rust canonical LML parity and profile-aware interchange;
+* https://github.com/primmel/spec/issues/107[primmel/spec#107] -- Primmel as
+  a canonical LML profile and its construct mapping;
+* https://github.com/selagraph/selagraph-rs/issues/161[selagraph/selagraph-rs#161]
+  -- Selagraph's canonical LML support and profile-aware interchange.
+
+[[lml-profiles-status]]
+== Edition status and history
+
+This document is LutaML Profile 1, Edition 1.0. Its document header records
+the status `working-draft` and no publication date. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `draft`: the edition has not been published, and no
+stabilisation review or approval record has been recorded for it in this
+repository as of 2026-12-31. This document must not be cited as a stable
+edition approved under that policy. Its designation and any future RS document
+number are the repository owner's decision. The machine-readable record is the
+`LutaML Profile 1` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| Unreleased | 1.0 | Initial working draft of the canonical LML profile and interchange contract.
+|===
+
+[[lml-profiles-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+LutaML Profile 1, Edition 1.0. Requirements are stated in the normative prose
+of this document; the table below indexes the requirement groups without
+restating them. The general conformance vocabulary, evidence kinds, and claim
+rules are defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML
+Policy 1]. The shared round-trip and canonical-identity laws are defined in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+=== Conformance classes
+
+The four conformance classes are defined in
+<<lml-profiles-conformance-classes>>: Core LML conformance, Own-profile
+round-trip, Foreign-profile preserve-and-round-trip, and
+Executable-semantics capability declaration. A conforming implementation
+claims one or more of these classes and states the edition, the claimed
+classes, the evidence relied upon, and the stabilisation status of the
+edition.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| PRF-R1
+| Profile model package, `<prefix>::Profile` manifest class and manifest
+  instance, construct resolution, and evaluator declaration
+| Profile model; Profile manifest
+| `E-PROFILE-EXAMPLES`, `E-PROFILE-VALIDATOR`, `E-RS3010-DECLARATIONS`
+| partial (fixture corpus and fixture validator cover the manifest shape and
+  construct resolution; cross-runtime parser and serializer evidence is
+  tracked in lutaml/lutaml#2111 and lutaml/lutaml-rs#205)
+
+| PRF-R2
+| `require "<name>/<version>"`, namespace declarations, reserved namespaces,
+  version pinning, and conflict diagnostics
+| Declaring a profile; Profile namespaces
+| `E-PROFILE-EXAMPLES`, `E-PROFILE-VALIDATOR`
+| partial (fixture corpus and fixture validator cover requirement and namespace
+  agreement; conflict diagnostics have no dedicated executable test)
+
+| PRF-R3
+| Preserve-and-round-trip of unknown and foreign profiles, non-reinterpretation,
+  delegation or refusal with structured diagnostics, and mixed profiles
+| Unknown and foreign profiles
+| `E-PROFILE-EXAMPLES`, `E-PROFILE-VALIDATOR`
+| partial (the unknown-profile fixture and expected refusal diagnostic are
+  checked; executable cross-runtime preservation evidence is pending
+  lutaml/lutaml#2111 and lutaml/lutaml-rs#205)
+
+| PRF-R4
+| Canonical form and load/dump/load fixed point, including foreign profile data
+| Canonical form
+| `E-PROFILE-VALIDATOR`, `E-RS3001-PROPERTY-LAWS`
+| partial (the validator checks canonical-form invariants of the fixture
+  corpus; the fixed-point law over arbitrary documents relies on the core LML
+  property laws and the pending profile implementation evidence)
+
+| PRF-R5
+| Versioning, co-release, and reserved namespace governance
+| Versioning and co-release
+| `E-PROFILE-VALIDATOR`
+| partial (version and manifest fields are validated in the fixture corpus;
+  no runtime version-migration test is recorded)
+
+| PRF-R6
+| The four conformance classes and the executable-semantics capability
+  declaration
+| Conformance classes
+| `E-PROFILE-VALIDATOR`
+| partial (the specification states the classes and the validator checks their
+  vocabulary; capability declarations of implementations are not yet recorded)
+
+| PRF-R7
+| Grammar invariance: no new LML keyword, token, or production
+| Grammar invariance
+| `E-PROFILE-VALIDATOR`, `E-RS3001-PROPERTY-LAWS`
+| partial (the validator rejects non-core keywords in the fixture corpus; a
+  grammar-diff check against the LML grammar is not recorded)
+
+| PRF-N1
+| Migration notes for Primmel and Selagraph pre-profile surfaces
+| Migration and deprecation
+| `E-PROFILE-EXAMPLES`
+| non-normative
+|===
+
+=== Recorded gaps
+
+* Cross-runtime executable evidence for profile parse, preserve, and
+  re-emit is not yet recorded; it is the scope of lutaml/lutaml#2111 and
+  lutaml/lutaml-rs#205.
+* The fixture validator checks contract invariants and the canonical layout
+  of the fixture corpus; it is not a full LML parser and does not execute the
+  load/dump/load fixed point over arbitrary documents.
+* Conflict diagnostics (`LML-PROF-CONFLICT`) and invalid-manifest
+  diagnostics (`LML-PROF-MANIFEST-INVALID`,
+  `LML-PROF-CONSTRUCT-UNKNOWN`) have no dedicated executable negative
+  fixtures in this repository.
+* The full construct mappings for Primmel and Selagraph are owned by their
+  projects (primmel/spec#107 and selagraph/selagraph-rs#161); this edition
+  defines the contract and illustrative examples only.

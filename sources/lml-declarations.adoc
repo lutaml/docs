@@ -208,6 +208,23 @@ deterministic and no data dependency reaches consumer runtimes.
 
 `from_table "{name}"`:: the table name within the artifact `artifact "{ref}"`:: the artifact reference; resolved through the compiler's `artifact_paths` map or `default_artifact`
 
+[[rs3010-profiles]]
+== Language profiles
+
+A language profile (Primmel, Selagraph) is not a new declaration construct.
+Its profile model package, `<prefix>::Profile` manifest, and constructs are
+declared with the standard LML constructs of this document: `models`,
+`namespace` with `uri` and `prefix`, `class`, `attribute`, `enum`,
+`data_type`, `mapping`, `string_format`, and `instance`, together with the
+`require "<name>/<version>"` declaration of RS 3001. Profile declarations add
+no keyword to the LML grammar.
+
+The canonical profile and interchange contract -- reserved namespaces, manifest
+fields, requirement and namespace declarations, unknown-profile preservation,
+canonical form, versioning, and the four conformance classes -- is defined in
+https://www.lutaml.org/docs/documents/lml-profiles.html[LutaML -- Language
+Profiles and Interchange].
+
 == Operations
 
 A class may carry operations (methods) as structural metadata: a name,
@@ -278,6 +295,7 @@ https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
 | 2026-10-07 | 1.0 | Documented operation semantics and fixed source line wrapping.
 | 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
 | Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+| Unreleased | 1.0 | Added the language profile section referencing LutaML Profile 1; editorial only.
 |===
 
 [[rs3010-conformance]]

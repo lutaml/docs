@@ -136,6 +136,11 @@
           "date": "Unreleased",
           "edition": "1.0",
           "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added a cross-reference to LutaML Profile 1 for language profiles and interchange; editorial only."
         }
       ]
     },
@@ -500,6 +505,47 @@
           "date": "Unreleased",
           "edition": "1.0",
           "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added the language profile section referencing LutaML Profile 1; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "LutaML Profile 1",
+      "kind": "standard",
+      "slug": "lml-profiles",
+      "source": "sources/lml-profiles.adoc",
+      "title": "LutaML -- Language Profiles and Interchange",
+      "edition": "1.0",
+      "header_status": "working-draft",
+      "published_date": null,
+      "stabilisation_status": "draft",
+      "stabilisation_note": "Working draft; not published and not stabilised.",
+      "status_anchor": "lml-profiles-status",
+      "conformance_anchor": "lml-profiles-conformance",
+      "evidence": [
+        "E-PROFILE-EXAMPLES",
+        "E-PROFILE-VALIDATOR",
+        "E-RS3001-PROPERTY-LAWS",
+        "E-RS3010-DECLARATIONS"
+      ],
+      "gaps": [
+        "No cross-runtime executable evidence for profile parse, preserve, and re-emit; tracked in lutaml/lutaml#2111 and lutaml/lutaml-rs#205.",
+        "The fixture validator checks contract invariants and canonical layout only; it is not a full LML parser or fixed-point runner.",
+        "Conflict and invalid-manifest diagnostics have no dedicated negative fixtures.",
+        "Full construct mappings for Primmel and Selagraph are owned by primmel/spec#107 and selagraph/selagraph-rs#161."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Initial working draft of the canonical LML profile and interchange contract."
         }
       ]
     },
@@ -536,6 +582,11 @@
           "date": "Unreleased",
           "edition": "1.0",
           "change": "Initial working draft of the specification family governance policy."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added LutaML Profile 1 to the scope, normative references, terms, and compatibility matrix."
         }
       ]
     },
@@ -639,6 +690,29 @@
       ],
       "kind": "validation-pipeline",
       "description": "Validates the specification index, source headers, anchors, cross-references, cross-document links, evidence identifiers, and changelog consistency."
+    },
+    "E-PROFILE-EXAMPLES": {
+      "repository": "docs",
+      "paths": [
+        "tools/fixtures/profiles/primmel/profile.lml",
+        "tools/fixtures/profiles/primmel/document.lml",
+        "tools/fixtures/profiles/selm/profile.lml",
+        "tools/fixtures/profiles/selm/document.lml",
+        "tools/fixtures/profiles/mixed/document.lml",
+        "tools/fixtures/profiles/unknown/document.lml",
+        "tools/fixtures/profiles/unknown/expected-diagnostic.json"
+      ],
+      "kind": "fixture-corpus",
+      "description": "Canonical LML profile contract fixture corpus: Primmel and Selagraph profile model packages, manifests, documents, mixed-profile document, and unknown-profile preservation/execution-refusal fixture."
+    },
+    "E-PROFILE-VALIDATOR": {
+      "repository": "docs",
+      "paths": [
+        "tools/profile_contract_check.py",
+        ".github/workflows/validate.yml"
+      ],
+      "kind": "validation-pipeline",
+      "description": "Standard-library validation of the profile contract fixtures: reserved namespaces, manifest fields, requirement and namespace declarations, construct resolution, canonical-form invariants, grammar invariance, and the unknown-profile diagnostic."
     },
     "E-RS3001-CORPUS": {
       "repository": "lutaml",
@@ -1110,7 +1184,8 @@
       "documents": [
         "RS 3010",
         "LutaML Policy 1",
-        "LutaML TR 1"
+        "LutaML TR 1",
+        "LutaML Profile 1"
       ],
       "stabilisation_status": "draft",
       "runtime_edition_declarations_applicable": false,

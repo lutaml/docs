@@ -30,3 +30,6 @@ jobs:
 
       - name: Check lens-law finite model
         run: python3 tools/lens_laws_check.py
+
+      - name: Check profile contract fixtures
+        run: python3 tools/profile_contract_check.py
