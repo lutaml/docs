@@ -65,8 +65,8 @@
         "E-RS3001-SYNTAX",
         "E-RS3001-TRANSFER",
         "E-RS3001-VALIDATOR",
-        "E-SOTA-LAWS",
-        "E-SOTA-RUST-LAWS",
+        "E-LENS-LAWS",
+        "E-LENS-RUST-LAWS",
         "E-TESTSUITE-LML-CORE",
         "E-TESTSUITE-LML-PARITY",
         "E-TESTSUITE-LML-PRESERVATION",
@@ -614,8 +614,8 @@
         "E-RS3006-CONFORMANCE",
         "E-RS3007-EVOLUTION",
         "E-RS3010-DECLARATIONS",
-        "E-SOTA-LAWS",
-        "E-SOTA-RUST-LAWS",
+        "E-LENS-LAWS",
+        "E-LENS-RUST-LAWS",
         "E-TESTSUITE-CORPORA-AB",
         "E-TESTSUITE-GRAPH",
         "E-TESTSUITE-LML-CORE",
@@ -1016,20 +1016,20 @@
       "kind": "executable-test",
       "description": "Grammar-backed formats, grammar lens, and grammar block declarations."
     },
-    "E-SOTA-LAWS": {
+    "E-LENS-LAWS": {
       "repository": "lutaml",
       "paths": [
-        "spec/sota/lens_laws_spec.rb",
-        "spec/sota/lens_laws_machinery_spec.rb",
-        "spec/sota/support/lens_laws.rb",
-        "spec/sota/support/lens_laws_shapes.rb",
-        "rakelib/sota.rake",
-        ".github/workflows/sota-laws.yml"
+        "spec/lens/lens_laws_spec.rb",
+        "spec/lens/lens_laws_machinery_spec.rb",
+        "spec/lens/support/lens_laws.rb",
+        "spec/lens/support/lens_laws_shapes.rb",
+        "rakelib/lens.rake",
+        ".github/workflows/lens-laws.yml"
       ],
       "kind": "property-suite",
-      "description": "Seeded lens-law suite over XML engines, key-value adapters, shapes, corpus shapes, opt-out fallbacks, and registry validation. Run by rake sota:laws."
+      "description": "Seeded lens-law suite over XML engines, key-value adapters, shapes, corpus shapes, opt-out fallbacks, and registry validation. Run by rake lens:laws."
     },
-    "E-SOTA-RUST-LAWS": {
+    "E-LENS-RUST-LAWS": {
       "repository": "lutaml-rs",
       "paths": [
         "tests/canon_lens_laws.rs",

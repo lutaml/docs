@@ -483,7 +483,7 @@ The Ruby suite exercises twenty shapes:
 
 Documents and model samples are generated deterministically from fixed seeds
 with Rantly; the global random state is restored after each sample block. The
-model sample count is controlled by `SOTA_LAWS_SAMPLES` and defaults to 2.
+model sample count is controlled by `LENS_LAWS_SAMPLES` and defaults to 2.
 
 === Profile encoding
 
@@ -691,25 +691,25 @@ from the vocabulary above.
 |===
 | Artifact | What it checks | How it runs
 
-| `lutaml/lutaml:spec/sota/lens_laws_spec.rb` and `spec/sota/support/`
+| `lutaml/lutaml:spec/lens/lens_laws_spec.rb` and `spec/lens/support/`
 | The five laws over every available XML engine and key-value adapter, the
   twenty shapes, the five corpus shapes, the registered opt-outs and their
   fallbacks, and the mandatory exercise of every opt-out. Evidence:
-  `E-SOTA-LAWS`.
-| `bundle exec rake sota:laws` (task `sota:laws` in `rakelib/sota.rake`), run
-  in CI by `.github/workflows/sota-laws.yml`.
+  `E-LENS-LAWS`.
+| `bundle exec rake lens:laws` (task `lens:laws` in `rakelib/lens.rake`), run
+  in CI by `.github/workflows/lens-laws.yml`.
 
-| `lutaml/lutaml:spec/sota/lens_laws_machinery_spec.rb`
+| `lutaml/lutaml:spec/lens/lens_laws_machinery_spec.rb`
 | Registry validation (unknown clause, blank rationale, duplicate, precedence),
   fallback coverage, deterministic seeding, oracle behaviour, and that a false
-  fallback claim fails the run. Evidence: `E-SOTA-LAWS`.
-| Same `rake sota:laws` task.
+  fallback claim fails the run. Evidence: `E-LENS-LAWS`.
+| Same `rake lens:laws` task.
 
 | `lutaml/lutaml-rs:tests/canon_lens_laws.rs`
 | The five laws with `canon-rs` as the oracle and canonical byte and digest
   identity, over the KV plan lens (JSON, YAML), the XML plan lens, the portable
   runtime (JSON, YAML), and the LML codecs, plus a documented degradation case
-  for unmodeled XML plan residue. Evidence: `E-SOTA-RUST-LAWS`.
+  for unmodeled XML plan residue. Evidence: `E-LENS-RUST-LAWS`.
 | `cargo test --locked --all-targets` in
   `.github/workflows/conformance.yml`; the canon-dependent tests run under the
   `canon` feature.
@@ -761,7 +761,7 @@ This report is explicit about the limits of the current evidence:
   by executable suites and by a finite abstract model, not proved for all
   inputs.
 * The Ruby suite uses fixed seeds and a bounded number of generated model
-  samples (`SOTA_LAWS_SAMPLES`, default 2). The shapes and feature variants are
+  samples (`LENS_LAWS_SAMPLES`, default 2). The shapes and feature variants are
   curated; the suite is deterministic sampling over a finite generated corpus,
   not an exhaustive search over all documents.
 * Fallback assertions verify the documented degradation for the registered
@@ -821,7 +821,7 @@ The lens laws are shared by the specification family. The specific linkage is:
   document-level counterparts of GetPut, PutGet, and PutPut. The L1--L5
   property laws instantiate value, key, document, idempotence, and transfer
   identity over LML.
-| `E-RS3001-PROPERTY-LAWS`, `E-SOTA-LAWS`, `E-SOTA-RUST-LAWS`
+| `E-RS3001-PROPERTY-LAWS`, `E-LENS-LAWS`, `E-LENS-RUST-LAWS`
 
 | RS 3002
 | Path addressing defines the edit path set `P` used by EditAwarePut and by
