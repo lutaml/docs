@@ -1,0 +1,929 @@
+= LutaML -- Lens Laws, Canonical Identity and Conformance Semantics
+:edition: 1.0
+:doctype: standard
+:docnumber: LutaML TR 1
+:status: working-draft
+:security: unrestricted
+:committee: LutaML
+:committee-type: technical
+:imagesdir: images
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:fullname: Ronald Tse
+:surname: Tse
+:givenname: Ronald
+:affiliation: Ribose
+:local-cache-only:
+:data-uri-image:
+:publisher: Ribose Inc.
+:pub-address: 167-169 Great Portland Street + \
+5th Floor + \
+London + \
+W1W 5PF + \
+United Kingdom
+
+[[lens-laws-status]]
+== Status of this document
+
+This document is LutaML TR 1, Edition 1.0, and is a *working draft* technical
+report. It formalises the lens laws, canonical identity, and conformance
+semantics used by the executable lens-law suite of the LutaML libraries. It is
+not a standard, has not been approved as a stable edition, and no approval
+record is recorded in this repository as of 2026-12-31.
+
+The report describes the implementation snapshot inspected on 2026-12-31:
+
+* `lutaml/lutaml` at revision `f58b3e3ce87f1a995807e5d66524782d39651053`
+  (2026-12-27);
+* `lutaml/lutaml-rs` at revision `193e17f3aac03a6f3955f7aedf23b70a00e61e0f`
+  (2026-12-28); the shared testsuite pins `lutaml-rs` revision
+  `3218e72ad042773f3e5ceb964e20a83418324d22` (0.1.5);
+* `lutaml/lutaml-testsuite` at revision
+  `85de8efc2087dbcb969a1ba50d6f0d15dbae685a` (2026-12-20);
+* `lutaml/canon` at revision `1ed9aaa7c2cf0cf62577cea2c819bf2774b3d8f2`
+  (2026-12-29).
+
+The machine-readable record of this document is the `LutaML TR 1` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`]. The governing
+edition and conformance policy is
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| Unreleased | 1.0 | Initial working draft of the lens laws and canonical identity report.
+|===
+
+== Scope
+
+This report defines:
+
+* the formal carriers, operations, and equivalence relations of a
+  serialization lane;
+* the five laws checked by the executable lens-law suite: GetPut, PutGet,
+  PutPut, EditAwarePut, and ComplementStability;
+* canonical forms, canonical bytes, canonical digests, and canonical
+  equivalence;
+* the per-lane law profiles and the closed vocabulary of opt-out clauses;
+* the conformance contract that links the RS 3001--RS 3010 specifications to
+  executable evidence in `lutaml/lutaml`, `lutaml/lutaml-rs`,
+  `lutaml/lutaml-testsuite`, and the finite-model checker in this repository;
+* an explicit statement of what is checked by executable code and what is
+  not.
+
+This report does not define the syntax or mapping semantics of any
+specification, does not redefine the requirements of a published edition, and
+does not present a mechanised proof in a proof assistant.
+
+== Normative references
+
+* RS 3001 -- LutaML Language
+* RS 3002 -- LutaML Path
+* RS 3003 -- LutaML Transforms
+* RS 3004 -- LutaML Model Register
+* RS 3005 -- LutaML Model Collections
+* RS 3006 -- LutaML XML Namespaces
+* RS 3007 -- LutaML Model Evolution
+* RS 3010 -- LutaML LML declarations
+* LutaML Policy 1 -- Specification Family Governance, Editions and
+  Conformance Policy
+* W3C XML 1.0 and Namespaces in XML 1.0
+* W3C XML Canonicalization 1.1
+* RFC 8785 -- JSON Canonicalization Scheme (JCS)
+* https://github.com/lutaml/lutaml-testsuite[`lutaml/lutaml-testsuite`]
+* https://github.com/lutaml/canon[`lutaml/canon`]
+* https://github.com/moxml/canon-rs[`moxml/canon-rs`]
+
+== Terms and definitions
+
+=== lane
+
+a pair consisting of a serialization format and a concrete adapter or engine
+that parses and emits that format (for example, XML with the `leptris` engine,
+or JSON with the `yeptris` adapter)
+
+=== shape
+
+a model class together with the generated or curated documents and model
+samples used to exercise the lane for that class
+
+=== lens
+
+the pair of operations `get` (parse) and `put` (emit) together with their
+carriers and equivalence relations; in this report a lens is always qualified
+by a lane and a shape
+
+=== document
+
+a well-formed value in a lane's document space; a document may carry mapped
+values and unmodeled residue
+
+=== model
+
+an instance of a shape's model class; in the formal setting a model records an
+attribute state per attribute
+
+=== complement and residue
+
+the part of a document not described by the model: comments, processing
+instructions, unknown elements, unknown keys, mixed text, namespace
+declarations, and prefix spellings; a complement is carried by a parsed model
+and merged on put
+
+=== feature
+
+a named property of a generated document or model sample (for example,
+`comment_inside`, `reordered`, `empty_scalar`, `states_nil_blank`, or
+`kv_empty`); opt-outs are registered against features
+
+=== equivalence oracle
+
+the predicate that decides whether two documents or two models are equal for
+the purpose of a law; an oracle may be stronger or weaker than byte equality
+
+=== canonical form
+
+the deterministic output of a canonicalizer for a format; two documents are
+canonically equivalent when their canonical forms are equal
+
+=== canonical digest
+
+the digest (SHA-256 in the current implementation) of the canonical form
+
+=== opt-out clause
+
+a named degradation from the closed clause vocabulary of this report,
+registered with a rationale and checked by an attached fallback assertion
+
+=== fallback assertion
+
+the executable check that confirms the documented degraded behaviour when an
+opt-out clause is registered, in place of the law assertion
+
+=== law profile
+
+the record of which laws are asserted for a lane and shape, and which opt-out
+clauses replace them
+
+[[lens-laws-formal-setting]]
+== Formal setting
+
+=== Carriers
+
+A lane is a tuple
+
+[source,text]
+----
+L = (f, e, S, D, M, C, get, put, ≈_D, ≡_M, ≡_S)
+----
+
+where `f` is the format (XML, JSON, YAML, ...), `e` is the engine or adapter
+(for example, `leptris`, `nokogiri`, `rexml`, `standard`, `oj`, `multi_json`,
+or `yeptris`), `S` is a shape, `D` is the set of well-formed documents for
+`(f, e, S)`, `M` is the model space for `S`, and `C` is the complement space.
+
+The operations are:
+
+[source,text]
+----
+get : D  -->  M x C        (parse, yielding a model and its complement)
+put : M x C  -->  D        (emit, merging the model with its complement)
+----
+
+In the implementation the complement is attached to the parsed model
+(`model.complement`); `put(model)` therefore denotes the merge `put(m, c)`
+where `c` is the complement attached to `m`. The explicit entry points
+`from_<format>_with_complement` and `to_<format>_with_complement` expose the
+pair directly. A model constructed without parsing carries the empty
+complement.
+
+=== Attribute states
+
+An attribute position is in exactly one of five abstract states:
+
+[source,text]
+----
+State = {absent, null, empty} U Values
+----
+
+where `Values` is the set of representable values. The states `absent`,
+`null`, and `empty` are pairwise distinct on the wire: an unassigned optional
+attribute is absent, `null` denotes the null value, and `""` denotes a present
+empty string. This is the value lattice of RS 3001 Annex: Value semantics.
+
+Two observations of a state are used by model comparison:
+
+[source,text]
+----
+observe(strict = true)  = identity on State
+observe(strict = false) = absent and null both map to nil;
+                          empty maps to "";
+                          a value maps to itself
+----
+
+The strict observation is used for the `using_default?` state marks of the
+shapes that declare `state_attributes`; the non-strict observation is used
+elsewhere. The PutGet assertion uses `strict_state: true`; EditAwarePut and
+ComplementStability use the non-strict observation.
+
+=== Model and document equivalence
+
+For a shape `S`:
+
+* `d1 ≈_D d2` holds when the lane's document oracle accepts `d1` and `d2`.
+  For XML the oracle is Canon equivalence under the `spec_friendly` profile
+  with element position and comments strict, with a second namespace-normalized
+  pass; for JSON and YAML the suite oracle compares the parsed Ruby structures
+  (`JSON.parse`; `YAML.safe_load` with no permitted classes and aliases
+  disabled).
+* `m1 ≡_M m2` holds when both models have the same class, `values_diff` is
+  empty (with raw-element attributes compared through the XML oracle and
+  canonicalized when both sides are non-empty), and for key-value shapes
+  `same_as?` holds in both directions. With strict observation, the
+  `using_default?` marks of the state attributes must also agree.
+* `≡_S` is `≡_M` under the strict observation.
+
+=== Canonicalization and digest
+
+For a format `f`, let:
+
+[source,text]
+----
+canon_f : D_f --> B        (canonical bytes)
+digest_f(d) = SHA-256(canon_f(d))
+----
+
+The canonical form is deterministic and idempotent:
+
+[source,text]
+----
+canon_f(canon_f(d)) = canon_f(d)
+digest_f(d1) = digest_f(d2)  <=>  canon_f(d1) = canon_f(d2)
+d1 ≈_f d2  <=>  canon_f(d1) = canon_f(d2)
+----
+
+The equivalence is defined by equality of canonical bytes; a digest therefore
+identifies an equivalence class up to the collision resistance of SHA-256.
+Canonicalization is partial over raw input: inputs that the canonicalizer
+refuses (for example, relative namespace URIs in XML, duplicate keys or lone
+surrogates in JSON, or non-canonicalizable numbers) are outside its domain and
+raise rather than producing a canonical form.
+
+[[lens-laws-canonical-identity]]
+== Canonical forms and canonical identity
+
+=== XML
+
+The XML canonical form is inclusive Canonical XML 1.1 as implemented by Canon
+(`lib/canon/xml/c14n.rb`), with the `noblanks` whitespace policy, CDATA
+sections escaped as text, and relative namespace URIs refused. The Ruby suite
+calls Canon with profile `:spec_friendly` and explicit match options
+`element_position: :strict` and `comments: :strict`. Because engines differ in
+namespace-declaration hoisting without changing any expanded name, the suite
+performs a second Canon pass over a normalized tree with all namespace
+declarations hoisted to the root and deterministic prefixes when the direct
+pass rejects.
+
+=== JSON
+
+The JSON canonical form is RFC 8785 JCS as implemented by Canon
+(`lib/canon/json/jcs.rb`): UTF-16 code-unit key ordering, ES6 number
+serialization, RFC 8785 string escapes, `-0.0` mapped to `0`, and refusal of
+duplicate keys, lone surrogates, non-finite numbers, and integers outside the
+JCS safe range. The Ruby Canon JSON formatter is a distinct formatter and is
+not the JCS form; the two are kept separately.
+
+=== YAML
+
+The YAML canonical form is deterministic key-sorted output matching the Canon
+YAML formatter (`lib/canon/formatters/yaml_formatter.rb`): Psych plain-scalar
+resolution, anchors and aliases, merge keys, quoting choices, and block
+scalars are resolved into a stable form.
+
+=== Digest
+
+`Canon.digest(content, format)` defaults to SHA-256 over the canonical form
+(`lib/canon/digest.rb`). For XML the digest rides the C14N form rather than the
+pretty-printed form; for the other formats the formatter output is the
+canonical form. The Rust oracle `canon-rs` exposes the same three formats and
+the same digest contract; the Rust lens-law test asserts equality of canonical
+bytes and canonical digests, not only of the parsed values.
+
+=== Limits of the suite oracles
+
+The document oracles in the Ruby lens-law suite and the canonical identity
+relations in this report are not the same predicate for every format:
+
+* XML documents are compared through the Canon equivalence oracle described
+  above.
+* JSON and YAML documents in the Ruby suite are compared through parsed
+  structure equality (`KvOracle`), which ignores key order and formatting.
+  Canonical digest identity for JSON, YAML, and XML is exercised by the Rust
+  canonical lens-law tests and by the Canon parity fixtures, not by the Ruby
+  `KvOracle`.
+
+[[lens-laws-laws]]
+== The lens laws
+
+The five laws are stated over a fixed lane and shape. Let `D` be the set of
+documents in the shape's corpus (the generated documents for the shape), `M`
+the set of model samples for the shape, and `e = (P, v)` an edit that replaces
+the value at an allowed path set `P` with value `v`, producing `m' = e(m)`.
+
+[[lens-laws-law-getput]]
+=== GetPut
+
+For every document `d` in the shape's document set that is not covered by an
+applicable opt-out clause for GetPut:
+
+[source,text]
+----
+put(get(d)) ≈_D d
+----
+
+In the implementation, `get(d)` parses the document, `put(...)` emits the
+parsed model with its complement merged, and the output is compared with the
+source through the lane's document oracle.
+
+[[lens-laws-law-putget]]
+=== PutGet
+
+For every document `d` and every model sample `m`:
+
+[source,text]
+----
+get(put(m)) ≡_S m
+----
+
+The implementation compares the original model with the model reparsed from
+`put(m)` under the strict observation; the state marks of state attributes
+must therefore survive the round trip. For a parsed document `d`, the law is
+instantiated as `get(put(get(d))) ≡_S get(d)`.
+
+[[lens-laws-law-putput]]
+=== PutPut
+
+For every document `d` and every model sample `m`:
+
+[source,text]
+----
+put(get(put(m))) ≈_D put(m)
+----
+
+In the implementation the first output is emitted, reparsed, and emitted
+again; the two outputs are compared through the lane's document oracle. The
+current declaration registry contains no PutPut opt-out for any shape, engine,
+or feature.
+
+[[lens-laws-law-edit-aware-put]]
+=== EditAwarePut
+
+For an edit `e = (P, v)` applied to the model parsed from `d` (or to a model
+sample), let `m0 = get(d)`, `m' = e(m0)`, `out = put(m')`, and
+`m'' = get(out)`. The law requires:
+
+[source,text]
+----
+(i)   m'' ≡_M m'                       (non-strict observation)
+(ii)  v occurs in out
+(iii) Diff(m0, m'') is contained in paths under P
+----
+
+where `Diff` is the model difference relation used by the suite (the
+`values_diff` result). The third condition states that no path outside the
+allowed edit paths may change between the original parsed model and the
+reparsed emitted model. For model samples, where no original document exists,
+only conditions (i) and (ii) are checked.
+
+[[lens-laws-law-complement-stability]]
+=== ComplementStability
+
+For every document `d` whose residue token set `R(d)` is non-empty, with
+`m0 = get(d)`, `m' = e(m0)`, `out = put(m')`, and `m'' = get(out)`:
+
+[source,text]
+----
+(i)   m'' ≡_M m'                       (non-strict observation)
+(ii)  v occurs in out
+(iii) every token r in R(d) occurs in out
+(iv)  Diff(m0, m'') is contained in paths under P
+----
+
+The lens-law assertion checks token survival as substring presence in the
+emitted document. Ordering and attachment of complement entries are asserted
+separately by the complement specs and parity fixtures, not by this law's
+assertion. A document with no residue is outside the domain of this law.
+
+=== Relationship to classical lens laws
+
+GetPut and PutPut are the classical round-trip laws stated between document
+and model through the lane's equivalence oracles; PutGet is the classical
+get-put law stated on models. The LutaML laws differ from the textbook
+formulation in three ways:
+
+. They are quotient laws: equality is decided by the lane's oracle or by model
+  equivalence, not by syntactic identity.
+. They are two-sorted: the document is split into a model and a complement,
+  and put is a merge rather than a replacement.
+. EditAwarePut and ComplementStability are projection and preservation
+  refinements: they constrain the effect of an edit on the output and on
+  unmodeled residue, and are the properties that make a lane suitable for
+  incremental and lossless editing.
+
+[[lens-laws-profiles]]
+== Lane profiles and opt-out encoding
+
+=== Lanes, engines, and shapes
+
+The executable Ruby suite probes the following lanes. Optional engines and
+adapters that cannot be loaded are skipped, never failed:
+
+[cols="1,3",options="header"]
+|===
+| Lane family | Engines and adapters
+
+| XML
+| `leptris`, `nokogiri`, `rexml`
+
+| JSON
+| `standard`, `oj`, `multi_json`, `yeptris`
+
+| YAML
+| `standard`, `yeptris`
+
+| Rust plan and portable lanes
+| plan executor KV (JSON, YAML), plan executor XML, portable runtime JSON and
+  YAML, LML codecs
+|===
+
+The Ruby suite exercises twenty shapes:
+
+[cols="2,2,3",options="header"]
+|===
+| Group | Shapes | Seeds
+
+| XML mapping shapes
+| `plain_unordered`, `ordered`, `namespaced`, `dual_namespace`,
+  `mixed_content`, `content`, `wildcard`, `when_attribute`,
+  `singular_tolerance`, `raw_element`, `processing_instruction`, `empty_states`,
+  `deep_nesting`
+| `2_026_121_801` to `2_026_121_813` (consecutive)
+
+| XML corpus shapes
+| `xmi`, `sts`, `niso`, `unitsml`, `mml`
+| `2_026_121_821` to `2_026_121_825`
+
+| Key-value shapes
+| `kv_full`, `kv_default`
+| `2_026_121_831`, `2_026_121_832`
+|===
+
+Documents and model samples are generated deterministically from fixed seeds
+with Rantly; the global random state is restored after each sample block. The
+model sample count is controlled by `SOTA_LAWS_SAMPLES` and defaults to 2.
+
+=== Profile encoding
+
+An opt-out is registered with the tuple
+
+[source,text]
+----
+(engine, shape, law, feature)  ->  (clause, rationale)
+----
+
+The engine defaults to `:any`, which applies to every lane; an engine-specific
+registration takes precedence over the `:any` registration for the same shape,
+law, and feature. Lookup iterates the document's features and, for each
+feature, tests the concrete engine first and `:any` second; the first match is
+used. The registry rejects an unknown clause, a blank rationale, and a
+duplicate registration. A registered opt-out is a checked contract, not a skip:
+
+* the fallback assertion named by the clause runs in place of the law;
+* a failure of the fallback assertion fails the build;
+* every registered opt-out must be exercised at least once;
+* every clause in the vocabulary must have a fallback assertion;
+* every declaration must name a feature that exists on its shape's documents or
+  model samples.
+
+=== Fallback clause behaviour
+
+When an opt-out matches, the reported result counts the case as `opted_out`
+rather than `asserted`, and the clause's fallback checker verifies the specific
+degraded behaviour. For example, `comment_dropped` asserts that the comments
+are absent from the output while the mapped content is preserved;
+`empty_omitted` asserts that the explicitly empty value is omitted;
+`element_order_normalized` asserts that mapped children follow mapping order;
+`absent_materialized` asserts the canonical materialization of an absent value;
+and `state_mark_normalized` asserts that the value survives while the
+absent-value mark changes.
+
+[[lens-laws-opt-outs]]
+== Opt-out clause vocabulary and current declarations
+
+=== Clause vocabulary
+
+The closed clause vocabulary contains eighteen clauses. Every clause names a
+specific degradation and has a fallback assertion. At revision `f58b3e3c` of
+`lutaml/lutaml`, thirteen clauses are referenced by the current declarations
+and five are reserved with implemented fallback assertions but no current
+registration.
+
+[cols="2,4,1",options="header"]
+|===
+| Clause | Degradation | Registered at `f58b3e3c`
+
+| `comment_dropped` | The lane does not model comments, so put omits them. | no; reserved
+| `processing_instruction_dropped` | The lane does not model processing instructions, so put omits them. | yes
+| `unmodeled_element_dropped` | The lane has no rule for an element, so put omits it. | no; reserved
+| `mixed_text_dropped` | The lane does not model a text node, so put omits it. | no; reserved
+| `element_order_normalized` | Mapped children are emitted in mapping order rather than input order. | yes
+| `empty_omitted` | An explicitly empty mapped value is omitted on put. | yes
+| `nil_omitted` | An explicitly nilled mapped element is omitted on put. | yes
+| `absent_materialized` | An absent mapped value is materialized in canonical form on put. | yes
+| `state_mark_normalized` | An absent-value mark changes across put and get while the value survives. | yes
+| `wildcard_capture_only` | `map_any_element` captures unclaimed children but does not re-emit them. | yes
+| `singular_overflow_first_wins` | A tolerant singular keeps the first occurrence and drops later ones. | yes
+| `when_attribute_unmatched_dropped` | A discriminator occurrence no `when_attribute` row covers is dropped. | yes
+| `unmodeled_key_dropped` | A key-value lane has no mapping for an input key, so put omits it. | no; reserved
+| `kv_null_omitted` | A default key-value mapping omits explicitly null values on put. | yes
+| `kv_empty_omitted` | A default key-value mapping omits empty values on put. | yes
+| `content_child_text_array` | Child nodes inside `map_content` flatten into content text and may parse as an array. | yes
+| `processing_instruction_unreadable` | The lane serializes processing instructions but does not parse them back. | no; reserved
+| `mixed_absent_content_edit_unprojected` | Editing mixed content from an absent text position is dropped by stale element order. | yes
+|===
+
+At the testsuite-pinned revision `e1ee0a1a` of `lutaml/lutaml`, the `ox` engine
+was also probed and `processing_instruction_unreadable` was registered for the
+`processing_instruction` shape; the inspected HEAD revision removed `ox` from
+the engine list and removed that registration. The clause and its fallback
+checker remain in the vocabulary.
+
+=== Current declaration rules
+
+The declarations at revision `f58b3e3c` are the following. A row with scope
+`any` applies to every XML shape whose documents or model samples carry the
+named feature; a row with a named shape applies only to that shape.
+
+[cols="2,2,1,3",options="header"]
+|===
+| Scope and shape | Feature | Law | Clause
+
+| XML, `content`
+| `comment_inside`
+| GetPut, ComplementStability
+| `content_child_text_array`
+
+| XML, `content`
+| `unknown_inside`
+| GetPut, PutGet, ComplementStability
+| `content_child_text_array`
+
+| XML, `content`, engines `nokogiri` and `rexml`
+| `comment_inside`
+| PutGet
+| `content_child_text_array`
+
+| XML, any
+| `pi_inside`
+| GetPut, ComplementStability
+| `processing_instruction_dropped`
+
+| XML, any
+| `reordered`, `interleaved`
+| GetPut
+| `element_order_normalized`
+
+| XML, any
+| `empty_scalar`
+| GetPut, PutGet
+| `empty_omitted`
+
+| XML, any except `plain_unordered`
+| `empty_scalar`
+| EditAwarePut
+| `empty_omitted`
+
+| XML, `mixed_content`
+| `cdata`
+| EditAwarePut
+| `mixed_absent_content_edit_unprojected`
+
+| XML, `wildcard`
+| `wildcard_sample`
+| PutGet, EditAwarePut
+| `wildcard_capture_only`
+
+| XML, any
+| `when_unmatched`
+| GetPut, ComplementStability
+| `when_attribute_unmatched_dropped`
+
+| XML, any
+| `states_omitted_nilled`
+| GetPut, PutGet
+| `absent_materialized`
+
+| XML, any
+| `states_empty_plain`
+| GetPut, PutGet
+| `empty_omitted`
+
+| XML, any
+| `states_nil_blank`
+| GetPut
+| `nil_omitted`
+
+| XML, any
+| `states_nil_blank`
+| PutGet
+| `state_mark_normalized`
+
+| XML, `singular_tolerance`, engine `leptris`
+| `singular_duplicate`
+| GetPut, ComplementStability
+| `singular_overflow_first_wins`
+
+| KV, any
+| `omitted_keys`
+| GetPut
+| `absent_materialized`
+
+| KV, any
+| `kv_null`
+| GetPut
+| `kv_null_omitted`
+
+| KV, any
+| `kv_empty`
+| GetPut, PutGet, EditAwarePut
+| `kv_empty_omitted`
+|===
+
+The machine-readable snapshot of this table, including the source file hashes
+at which it was taken, is `tools/fixtures/lens_law_optouts.json` in this
+repository. The finite-model checker validates that every clause named by a
+model profile exists in that snapshot.
+
+=== Related opt-out mechanisms
+
+Two adjacent mechanisms carry their own named opt-outs and are outside the
+five-law registry:
+
+* the incremental projection path (`delta_put`) records a clause in
+  `Lutaml::Model::Delta.opt_out_stats` or raises `DeltaUnsupportedError`; the
+  lanes and clauses are documented in the implementation repository;
+* the complement serialization path records its own capability clause when a
+  compiled lane cannot thread a nested residue shape.
+
+These clauses are not substitutes for a lens-law opt-out. A lane that cannot
+thread residue must still declare the applicable ComplementStability opt-out
+from the vocabulary above.
+
+[[lens-laws-evidence]]
+== Executable evidence and machine-checked status
+
+=== What is exercised by executable code
+
+[cols="2,3,3",options="header"]
+|===
+| Artifact | What it checks | How it runs
+
+| `lutaml/lutaml:spec/sota/lens_laws_spec.rb` and `spec/sota/support/`
+| The five laws over every available XML engine and key-value adapter, the
+  twenty shapes, the five corpus shapes, the registered opt-outs and their
+  fallbacks, and the mandatory exercise of every opt-out. Evidence:
+  `E-SOTA-LAWS`.
+| `bundle exec rake sota:laws` (task `sota:laws` in `rakelib/sota.rake`), run
+  in CI by `.github/workflows/sota-laws.yml`.
+
+| `lutaml/lutaml:spec/sota/lens_laws_machinery_spec.rb`
+| Registry validation (unknown clause, blank rationale, duplicate, precedence),
+  fallback coverage, deterministic seeding, oracle behaviour, and that a false
+  fallback claim fails the run. Evidence: `E-SOTA-LAWS`.
+| Same `rake sota:laws` task.
+
+| `lutaml/lutaml-rs:tests/canon_lens_laws.rs`
+| The five laws with `canon-rs` as the oracle and canonical byte and digest
+  identity, over the KV plan lens (JSON, YAML), the XML plan lens, the portable
+  runtime (JSON, YAML), and the LML codecs, plus a documented degradation case
+  for unmodeled XML plan residue. Evidence: `E-SOTA-RUST-LAWS`.
+| `cargo test --locked --all-targets` in
+  `.github/workflows/conformance.yml`; the canon-dependent tests run under the
+  `canon` feature.
+
+| `lutaml/lutaml:spec/lml/lutaml/lml/property_laws_spec.rb`
+| L1 value fidelity, L2 key fidelity, L3 document semantics, L4 idempotence,
+  and L5 transfer text identity for generated LML documents and the 26 RS 3001
+  fixtures. Evidence: `E-RS3001-PROPERTY-LAWS`.
+| RSpec in the `lutaml` repository.
+
+| `lutaml/lutaml-testsuite` runners and manifest
+| Pins every corpus file by SHA-256 and source revision; the Ruby, Rust, Python,
+  and Node runners replay the LML shop, key-value model, and portable interop
+  fixtures on Linux, macOS, and Windows. Evidence: `E-TESTSUITE-MANIFEST`,
+  `E-TESTSUITE-RUNNERS`, `E-TESTSUITE-LML-SHOP`, `E-TESTSUITE-LML-KV`,
+  `E-TESTSUITE-LML-RAW`.
+| `.github/workflows/conformance.yml` in the testsuite repository.
+
+| `lutaml/lutaml-testsuite` portable and dependent corpora
+| Portable bundles and runtime samples are pinned in the manifest; the
+  dependent-corpus A/B parity harness compares native and Ruby lanes over
+  eight corpora and records its latest run in `runners/corpora/README.adoc`.
+  Evidence: `E-TESTSUITE-PORTABLE`, `E-TESTSUITE-CORPORA-AB`.
+| Tests in `lutaml/lutaml-rs` and `runners/corpora/run_ab.sh`.
+
+| `tools/lens_laws_check.py` and `tools/fixtures/lens_laws_model.json`
+| An exhaustive check of the five laws over a finite abstract domain and ten
+  lane profiles, and a comparison of the computed outcomes with the declared
+  outcomes and clauses. Evidence: `E-DOCS-LENS-MODEL`.
+| `python3 tools/lens_laws_check.py`, run in
+  `.github/workflows/validate.yml`.
+|===
+
+The Ruby suite also exercises the corpus and shape coverage listed in the
+testsuite manifest: `E-TESTSUITE-LML-CORE`, `E-TESTSUITE-LML-PARITY`,
+`E-TESTSUITE-LML-PRESERVATION`, `E-TESTSUITE-GRAPH`, and
+`E-TESTSUITE-XML-KV` are pinned fixtures consumed by repository-local suites
+and by the Rust graph, XML/key-value parity, and lens tests. The testsuite
+runners themselves currently execute only the LML shop, key-value model, and
+portable interop fixtures; the remaining corpora are pinned by the manifest
+and are a recorded integration gap.
+
+=== What is not machine-checked
+
+This report is explicit about the limits of the current evidence:
+
+* There is no mechanised proof in a proof assistant (Lean, Coq, Isabelle,
+  Alloy, TLA+, or equivalent). The laws are stated mathematically and checked
+  by executable suites and by a finite abstract model, not proved for all
+  inputs.
+* The Ruby suite uses fixed seeds and a bounded number of generated model
+  samples (`SOTA_LAWS_SAMPLES`, default 2). The shapes and feature variants are
+  curated; the suite is deterministic sampling over a finite generated corpus,
+  not an exhaustive search over all documents.
+* Fallback assertions verify the documented degradation for the registered
+  clause; they do not prove that no other degradation occurs.
+* The KV oracle in the Ruby suite compares parsed structures, not canonical
+  bytes. Canonical identity for KV formats is enforced by `canon-rs` in the
+  Rust suite and by Canon parity fixtures, not by the Ruby oracle.
+* ComplementStability checks residue token survival and edit projection; it
+  does not assert residue ordering or attachment positions. Those are covered
+  separately by complement specs and parity fixtures.
+* The Python and Node runtimes are exercised by testsuite conformance runners
+  and repository tests, not directly by the Ruby lens-law suite.
+* The finite-model checker validates an abstract model of the laws and the
+  declared outcomes; it does not execute the Ruby or Rust implementations.
+
+[[lens-laws-contract]]
+== Conformance contract
+
+=== Vector semantics
+
+A conformance vector for a lens law is a record with the following meaning:
+
+[cols="1,3",options="header"]
+|===
+| Field | Meaning
+
+| `id` | Stable vector identifier.
+| `spec` and `edition` | The RS document and edition to which the vector is
+  attributed.
+| `lane` | Format, engine or adapter, and shape.
+| `law` | One of `get_put`, `put_get`, `put_put`, `edit_aware_put`,
+  `complement_stability`.
+| `feature` | The feature of the document or model sample that exercises the
+  case.
+| `input` | The document or model, or a reference to the pinned fixture.
+| `expected` | Either `satisfied` or `opt_out` with the registered clause.
+| `oracle` | The equivalence oracle and canonical profile used to decide the
+  result.
+| `evidence` | The evidence identifier that locates the executable check.
+|===
+
+A lane profile is conforming with respect to this report when every law either
+is satisfied for the lane's shape or is covered by a registered clause whose
+fallback assertion holds, and when the profile record names every such clause
+and rationale.
+
+=== Linkage to the RS specifications
+
+The lens laws are shared by the specification family. The specific linkage is:
+
+[cols="1,3,2",options="header"]
+|===
+| Document | Connection to this report | Evidence identifiers
+
+| RS 3001
+| Canonical form, value semantics, and LML transfer identity are the
+  document-level counterparts of GetPut, PutGet, and PutPut. The L1--L5
+  property laws instantiate value, key, document, idempotence, and transfer
+  identity over LML.
+| `E-RS3001-PROPERTY-LAWS`, `E-SOTA-LAWS`, `E-SOTA-RUST-LAWS`
+
+| RS 3002
+| Path addressing defines the edit path set `P` used by EditAwarePut and by
+  path-addressed views and patches.
+| `E-RS3002-VIEW`, `E-RS3002-PATCH`, `E-TESTSUITE-GRAPH`
+
+| RS 3003
+| Bidirectional transforms have reverse-transform expectations analogous to
+  round-trip laws; no formal law profile is assigned to transforms in this
+  edition, which is a recorded gap.
+| `E-RS3003-TRANSFORM`
+
+| RS 3004
+| Model registers select the model classes and substitutions on which the
+  laws are exercised.
+| `E-RS3004-REGISTER`
+
+| RS 3005
+| Collections determine the collection shapes and ordering features used by
+  the XML and KV shapes.
+| `E-RS3005-COLLECTION`
+
+| RS 3006
+| XML namespace handling is exercised by the `namespaced` and
+  `dual_namespace` shapes and by the Cross-format parity vectors; the XML
+  oracle is canonical-equivalence based.
+| `E-RS3006-CONFORMANCE`, `E-TESTSUITE-XML-KV`
+
+| RS 3007
+| Evolution steps are exercised as edits on models in the runtime test suite;
+  the evolution laws are not yet part of the lens-law profile.
+| `E-RS3007-EVOLUTION`
+
+| RS 3010
+| LML declaration mappings select the lanes, engines, and shapes on which the
+  laws are exercised; the LML conformance corpora pin the wire expectations.
+| `E-RS3010-DECLARATIONS`, `E-TESTSUITE-LML-CORE`, `E-TESTSUITE-LML-PARITY`,
+  `E-TESTSUITE-LML-PRESERVATION`
+|===
+
+=== Conformance requirements for a lens-law claim
+
+A claim that an implementation satisfies a lens law shall:
+
+. name the law, the format, the engine or adapter, the shape or shape
+  family, and the specification edition;
+. list every registered opt-out clause that applies to the claimed surface,
+  with its rationale, and state that the fallback assertion is checked;
+. identify the evidence used for the claim, or state that no evidence is
+  recorded;
+. not describe an opted-out combination as satisfying the law.
+
+An implementation that cannot satisfy a law and has no matching clause in the
+vocabulary shall treat the case as a conformance defect and either fix the
+behaviour or propose a new clause under the change process of LutaML Policy 1.
+
+[[lens-laws-finite-model]]
+== Annex: Finite-model checker
+
+`tools/lens_laws_check.py` implements a finite abstract model of the five
+laws and checks ten lane profiles exhaustively over a bounded domain:
+
+* two attributes `a` and `b`, five states per attribute (`absent`, `null`,
+  `empty`, `alpha`, `beta`), and residue sequences of length up to two over
+  three tokens (`c1`, `pi1`, `u1`);
+* document variants for clean values, residue, empty values, null values,
+  omitted values, and reordered attributes;
+* capabilities: order preservation versus canonical order, residue dropping,
+  empty omission, null omission, absent materialization, and strict state
+  marks;
+* profiles: lossless ordered, lossless ordered with strict state marks, order
+  normalizing, residue dropping, empty omitting (XML clause), empty omitting
+  (KV clause), null omitting (KV), nil omitting with strict state marks,
+  absent materializing with strict state marks, and absent materializing (KV).
+
+For each profile the checker computes the outcome of every law and compares it
+with the expected outcome and clause recorded in
+`tools/fixtures/lens_laws_model.json`. A mismatch fails the check. The checker
+also verifies that every expected clause exists in the opt-out snapshot
+`tools/fixtures/lens_law_optouts.json` and that all eighteen clause names
+appear in this report. The finite model is not a proof of the Ruby or Rust
+implementations; it checks that the formal statements and the profile
+expectations are internally consistent and that every modeled degradation
+produces the predicted law outcomes and no others. The residue-dropping
+profile uses the reserved `comment_dropped` clause to illustrate the law
+outcome of dropping residue; no current declaration emits that clause because
+the complement merge preserves comments in the current lanes.
+
+== Limitations and recorded gaps
+
+* No mechanised proof exists for the five laws.
+* The finite-model checker covers a representative subset of clause
+  behaviours (order normalization, residue dropping, empty and null omission,
+  absent materialization, and strict state marks). Clauses such as wildcard
+  capture, singular overflow, `when_attribute` dropping, mixed-content
+  flattening, and processing-instruction handling are checked only by the
+  executable suites.
+* PutPut has no registered opt-out in the current declarations; the abstract
+  model confirms that the modeled degradations remain idempotent after the
+  first put.
+* The shared testsuite runners do not yet replay the graph, XML/key-value
+  parity, LML core, parity, preservation, or refusal corpora; those are pinned
+  fixtures consumed by repository-local suites.
+* No runtime edition declaration records which specification editions a
+  runtime supports; see LutaML Policy 1.

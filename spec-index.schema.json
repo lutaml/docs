@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.lutaml.org/docs/spec-index.schema.json",
+  "title": "LutaML specification index",
+  "description": "Machine-readable index of the LutaML specification family: document headers, editions, stabilisation status, changelog, conformance evidence identifiers, the evidence catalogue, and the edition compatibility matrix.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "organization",
+    "updated",
+    "policy_document",
+    "lens_laws_report",
+    "normative_keywords",
+    "repositories",
+    "documents",
+    "evidence",
+    "compatibility_matrix",
+    "runtime_edition_declarations"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "organization": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "policy_document": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lens_laws_report": {
+      "type": "string",
+      "minLength": 1
+    },
+    "normative_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "repositories": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/repository"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/evidence_entry"
+      }
+    },
+    "compatibility_matrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/compatibility_row"
+      }
+    },
+    "runtime_edition_declarations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declaration_schema", "recorded"],
+      "properties": {
+        "declaration_schema": {
+          "type": "integer",
+          "const": 1
+        },
+        "recorded": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/lutaml/[a-z0-9-]+$"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inspected_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "inspected_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "testsuite_pinned_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "changelog_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "edition", "change"],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|Unreleased)$"
+        },
+        "edition": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "change": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docnumber",
+        "kind",
+        "slug",
+        "source",
+        "title",
+        "edition",
+        "header_status",
+        "published_date",
+        "stabilisation_status",
+        "stabilisation_note",
+        "status_anchor",
+        "conformance_anchor",
+        "evidence",
+        "gaps",
+        "deprecations",
+        "supersedes",
+        "superseded_by",
+        "changelog"
+      ],
+      "properties": {
+        "docnumber": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["standard", "policy", "technical-report"]
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^sources/[a-z0-9-]+\\.adoc$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edition": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "header_status": {
+          "type": "string",
+          "enum": ["published", "working-draft"]
+        },
+        "published_date": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "stabilisation_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "legacy-published",
+            "stabilisation-candidate",
+            "stable",
+            "superseded",
+            "retired"
+          ]
+        },
+        "stabilisation_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status_anchor": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "conformance_anchor": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E-[A-Z0-9]+(?:-[A-Z0-9]+)*$"
+          },
+          "uniqueItems": true
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "deprecations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "supersedes": {
+          "type": ["string", "null"]
+        },
+        "superseded_by": {
+          "type": ["string", "null"]
+        },
+        "changelog": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/changelog_entry"
+          }
+        }
+      }
+    },
+    "evidence_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "paths", "kind", "description"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "executable-test",
+            "fixture-corpus",
+            "vector-corpus",
+            "property-suite",
+            "manifest",
+            "parity-harness",
+            "reference-implementation",
+            "validation-pipeline",
+            "document-build"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "compatibility_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edition",
+        "documents",
+        "stabilisation_status",
+        "runtime_edition_declarations_applicable",
+        "runtime_declarations_recorded"
+      ],
+      "properties": {
+        "edition": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "stabilisation_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "legacy-published",
+            "stabilisation-candidate",
+            "stable",
+            "superseded",
+            "retired"
+          ]
+        },
+        "runtime_edition_declarations_applicable": {
+          "type": "boolean"
+        },
+        "runtime_declarations_recorded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

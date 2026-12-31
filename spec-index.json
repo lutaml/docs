@@ -1,0 +1,1124 @@
+{
+  "schema_version": 1,
+  "name": "LutaML specification index",
+  "organization": "LutaML",
+  "updated": "2026-12-31",
+  "policy_document": "LutaML Policy 1",
+  "lens_laws_report": "LutaML TR 1",
+  "normative_keywords": [
+    "shall",
+    "shall not",
+    "must",
+    "must not",
+    "should",
+    "should not",
+    "may",
+    "may not",
+    "can"
+  ],
+  "repositories": {
+    "docs": {
+      "url": "https://github.com/lutaml/docs",
+      "note": "This specification repository."
+    },
+    "lutaml": {
+      "url": "https://github.com/lutaml/lutaml",
+      "inspected_revision": "f58b3e3ce87f1a995807e5d66524782d39651053",
+      "inspected_date": "2026-12-27"
+    },
+    "lutaml-rs": {
+      "url": "https://github.com/lutaml/lutaml-rs",
+      "inspected_revision": "193e17f3aac03a6f3955f7aedf23b70a00e61e0f",
+      "inspected_date": "2026-12-28",
+      "testsuite_pinned_revision": "3218e72ad042773f3e5ceb964e20a83418324d22"
+    },
+    "lutaml-testsuite": {
+      "url": "https://github.com/lutaml/lutaml-testsuite",
+      "inspected_revision": "85de8efc2087dbcb969a1ba50d6f0d15dbae685a",
+      "inspected_date": "2026-12-20"
+    },
+    "canon": {
+      "url": "https://github.com/lutaml/canon",
+      "inspected_revision": "1ed9aaa7c2cf0cf62577cea2c819bf2774b3d8f2",
+      "inspected_date": "2026-12-29"
+    }
+  },
+  "documents": [
+    {
+      "docnumber": "RS 3001",
+      "kind": "standard",
+      "slug": "lutaml-lang",
+      "source": "sources/lutaml-lang.adoc",
+      "title": "LutaML -- Language reference",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2024-03-10",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3001-status",
+      "conformance_anchor": "rs3001-conformance",
+      "evidence": [
+        "E-RS3001-CORPUS",
+        "E-RS3001-FIXTURES",
+        "E-RS3001-PROPERTY-LAWS",
+        "E-RS3001-RUBY-SOURCE",
+        "E-RS3001-SYNTAX",
+        "E-RS3001-TRANSFER",
+        "E-RS3001-VALIDATOR",
+        "E-SOTA-LAWS",
+        "E-SOTA-RUST-LAWS",
+        "E-TESTSUITE-LML-CORE",
+        "E-TESTSUITE-LML-PARITY",
+        "E-TESTSUITE-LML-PRESERVATION",
+        "E-TESTSUITE-LML-RAW",
+        "E-TESTSUITE-LML-SHOP"
+      ],
+      "gaps": [
+        "Newer declared language version warning has no dedicated executable test.",
+        "Shared testsuite runners replay only the shop, key-value model, and portable interop fixtures.",
+        "No cross-runtime canonical-LML vector beyond the shop fixture."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2024-03-10",
+          "edition": "1.0",
+          "change": "Initial publication."
+        },
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Imported into the Metanorma specification repository."
+        },
+        {
+          "date": "2025-02-21",
+          "edition": "1.0",
+          "change": "Documentation update."
+        },
+        {
+          "date": "2025-05-08",
+          "edition": "1.0",
+          "change": "Corrected a stray Ruby code example."
+        },
+        {
+          "date": "2026-10-05",
+          "edition": "1.0",
+          "change": "Modernized the Serialization section and documented serialization mappings."
+        },
+        {
+          "date": "2026-10-06",
+          "edition": "1.0",
+          "change": "Defined comments as lexical trivia."
+        },
+        {
+          "date": "2026-10-07",
+          "edition": "1.0",
+          "change": "Documented declaration modifiers and fixed source line wrapping."
+        },
+        {
+          "date": "2026-10-10",
+          "edition": "1.0",
+          "change": "Specified string escapes, empty-string presence, the null literal, and null as a value in every value position."
+        },
+        {
+          "date": "2026-10-20",
+          "edition": "1.0",
+          "change": "Added the informative canonical form, the formal value-semantics annex, and the language-version prologue."
+        },
+        {
+          "date": "2026-12-24",
+          "edition": "1.0",
+          "change": "Renamed lutaml-model references to lutaml."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3002",
+      "kind": "standard",
+      "slug": "lutaml-path",
+      "source": "sources/lutaml-path.adoc",
+      "title": "LutaML -- Path",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-20",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3002-status",
+      "conformance_anchor": "rs3002-conformance",
+      "evidence": [
+        "E-RS3002-GRAPH-PARITY",
+        "E-RS3002-PATCH",
+        "E-RS3002-PATH",
+        "E-RS3002-RESOLVER",
+        "E-RS3002-VIEW",
+        "E-TESTSUITE-GRAPH"
+      ],
+      "gaps": [
+        "Instance filter, glob, and deep wildcard forms are outside the Rust concrete graph path parser.",
+        "Views and patches are non-normative implementation surfaces.",
+        "Graph fixtures are not replayed by the shared testsuite runners."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Initial publication and repository import."
+        },
+        {
+          "date": "2025-02-22",
+          "edition": "1.0",
+          "change": "Renumbered documents in the specification family."
+        },
+        {
+          "date": "2026-10-07",
+          "edition": "1.0",
+          "change": "Fixed source line wrapping."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3003",
+      "kind": "standard",
+      "slug": "model-transform",
+      "source": "sources/model-transform.adoc",
+      "title": "LutaML -- Transforms",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-20",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3003-status",
+      "conformance_anchor": "rs3003-conformance",
+      "evidence": [
+        "E-RS3003-FORMAT",
+        "E-RS3003-LML",
+        "E-RS3003-TRANSFORM",
+        "E-RS3003-VALUE"
+      ],
+      "gaps": [
+        "No lens-law profile or cross-runtime transform vector for bidirectional transforms.",
+        "All transform evidence is repository-local Ruby test code."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Initial publication and repository import."
+        },
+        {
+          "date": "2025-02-25",
+          "edition": "1.0",
+          "change": "Updated value, model-value, and model-model transformation documentation."
+        },
+        {
+          "date": "2026-10-07",
+          "edition": "1.0",
+          "change": "Fixed source line wrapping."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3004",
+      "kind": "standard",
+      "slug": "model-register",
+      "source": "sources/model-register.adoc",
+      "title": "LutaML -- Model Register",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-20",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3004-status",
+      "conformance_anchor": "rs3004-conformance",
+      "evidence": [
+        "E-RS3004-GLOBAL",
+        "E-RS3004-INTEGRATION",
+        "E-RS3004-REGISTER",
+        "E-RS3004-RS-REGISTER"
+      ],
+      "gaps": [
+        "No shared testsuite register corpus.",
+        "Rust register resolution covers LML-generated register selection only."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Initial publication and repository import."
+        },
+        {
+          "date": "2025-05-07",
+          "edition": "1.0",
+          "change": "Fixed misaligned diagrams."
+        },
+        {
+          "date": "2026-10-05",
+          "edition": "1.0",
+          "change": "Updated model register content for lutaml-model#347."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3005",
+      "kind": "standard",
+      "slug": "model-collection",
+      "source": "sources/model-collection.adoc",
+      "title": "LutaML -- Model Collections",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-20",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3005-status",
+      "conformance_anchor": "rs3005-conformance",
+      "evidence": [
+        "E-RS3005-COLLECTION",
+        "E-RS3005-CUSTOM",
+        "E-RS3005-RS-SORTING",
+        "E-RS3005-SERIALIZATION"
+      ],
+      "gaps": [
+        "No shared testsuite collection corpus replayed by the shared runners.",
+        "Rust collection sorting fixture covers sort-key loading only."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Initial publication and repository import."
+        },
+        {
+          "date": "2025-02-21",
+          "edition": "1.0",
+          "change": "Documentation update."
+        },
+        {
+          "date": "2025-02-22",
+          "edition": "1.0",
+          "change": "Renumbered documents in the specification family."
+        },
+        {
+          "date": "2026-12-24",
+          "edition": "1.0",
+          "change": "Renamed lutaml-model references to lutaml."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3006",
+      "kind": "standard",
+      "slug": "xml-namespaces",
+      "source": "sources/xml-namespaces.adoc",
+      "title": "LutaML -- XML Namespaces",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-22",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3006-status",
+      "conformance_anchor": "rs3006-conformance",
+      "evidence": [
+        "E-CANON-RUBY",
+        "E-RS3006-CONFORMANCE",
+        "E-RS3006-NAMESPACE-SUITE",
+        "E-RS3006-XML-KV",
+        "E-TESTSUITE-XML-KV"
+      ],
+      "gaps": [
+        "W3C-tagged conformance cases cover NS-2, NS-6, and NS-7 only.",
+        "Namespace evidence is Ruby-local plus pinned parity vectors not replayed by the shared runners."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-22",
+          "edition": "1.0",
+          "change": "Initial publication of the XML Namespaces specification."
+        },
+        {
+          "date": "2026-10-07",
+          "edition": "1.0",
+          "change": "Fixed source line wrapping."
+        },
+        {
+          "date": "2026-12-24",
+          "edition": "1.0",
+          "change": "Renamed lutaml-model references to lutaml."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3007",
+      "kind": "standard",
+      "slug": "model-evolution",
+      "source": "sources/model-evolution.adoc",
+      "title": "LutaML -- Model Evolution",
+      "edition": "1.0",
+      "header_status": "published",
+      "published_date": "2025-02-20",
+      "stabilisation_status": "legacy-published",
+      "stabilisation_note": "Published before LutaML Policy 1; no stabilisation review, approval record, or errata register is recorded.",
+      "status_anchor": "rs3007-status",
+      "conformance_anchor": "rs3007-conformance",
+      "evidence": [
+        "E-RS3007-EVOLUTION",
+        "E-RS3007-MODELS-VERSION",
+        "E-TESTSUITE-MANIFEST"
+      ],
+      "gaps": [
+        "Change-level classification has no executable test.",
+        "No automated three-way model, corpus, and grammar version agreement check.",
+        "XML structural moves are outside runtime wire steps."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2025-02-20",
+          "edition": "1.0",
+          "change": "Publication date recorded in the document header."
+        },
+        {
+          "date": "2026-10-08",
+          "edition": "1.0",
+          "change": "Documented version surfaces, change levels, and co-release discipline."
+        },
+        {
+          "date": "2026-10-23",
+          "edition": "1.0",
+          "change": "Added the document header and documented the runtime evolution DSL."
+        },
+        {
+          "date": "2026-12-24",
+          "edition": "1.0",
+          "change": "Renamed lutaml-model references to lutaml."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "RS 3010",
+      "kind": "standard",
+      "slug": "lml-declarations",
+      "source": "sources/lml-declarations.adoc",
+      "title": "LutaML LML -- declarations reference",
+      "edition": "1.0",
+      "header_status": "working-draft",
+      "published_date": null,
+      "stabilisation_status": "draft",
+      "stabilisation_note": "Working draft; not published and not stabilised.",
+      "status_anchor": "rs3010-status",
+      "conformance_anchor": "rs3010-conformance",
+      "evidence": [
+        "E-RS3010-CONFORMANCE",
+        "E-RS3010-DECLARATIONS",
+        "E-RS3010-GENERATION",
+        "E-RS3010-GRAMMAR",
+        "E-TESTSUITE-LML-CORE",
+        "E-TESTSUITE-LML-KV",
+        "E-TESTSUITE-LML-PARITY",
+        "E-TESTSUITE-LML-PRESERVATION",
+        "E-TESTSUITE-LML-RAW",
+        "E-TESTSUITE-LML-SHOP"
+      ],
+      "gaps": [
+        "Shared runners replay only the shop, key-value model, and portable interop fixtures.",
+        "Derived-field computation is bound by grammar artifacts and not specified by LML.",
+        "Source generation and XSD import are non-normative."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "2026-10-05",
+          "edition": "1.0",
+          "change": "Initial working draft of the LML declarations reference."
+        },
+        {
+          "date": "2026-10-07",
+          "edition": "1.0",
+          "change": "Documented operation semantics and fixed source line wrapping."
+        },
+        {
+          "date": "2026-12-24",
+          "edition": "1.0",
+          "change": "Renamed lutaml-model references to lutaml."
+        },
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only."
+        }
+      ]
+    },
+    {
+      "docnumber": "LutaML Policy 1",
+      "kind": "policy",
+      "slug": "standards-policy",
+      "source": "sources/standards-policy.adoc",
+      "title": "LutaML -- Specification Family Governance, Editions and Conformance Policy",
+      "edition": "1.0",
+      "header_status": "working-draft",
+      "published_date": null,
+      "stabilisation_status": "draft",
+      "stabilisation_note": "Working draft; not approved or adopted.",
+      "status_anchor": "policy-status",
+      "conformance_anchor": null,
+      "evidence": [
+        "E-DOCS-BUILD",
+        "E-DOCS-LENS-MODEL",
+        "E-DOCS-VALIDATOR"
+      ],
+      "gaps": [
+        "No stable edition designated; approval records absent.",
+        "RS 3008 and RS 3009 unassigned.",
+        "No runtime edition declarations recorded.",
+        "Testsuite runners do not replay all pinned corpora.",
+        "Several requirement groups are partial or gap."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Initial working draft of the specification family governance policy."
+        }
+      ]
+    },
+    {
+      "docnumber": "LutaML TR 1",
+      "kind": "technical-report",
+      "slug": "lens-laws",
+      "source": "sources/lens-laws.adoc",
+      "title": "LutaML -- Lens Laws, Canonical Identity and Conformance Semantics",
+      "edition": "1.0",
+      "header_status": "working-draft",
+      "published_date": null,
+      "stabilisation_status": "draft",
+      "stabilisation_note": "Working draft; not approved or stabilised.",
+      "status_anchor": "lens-laws-status",
+      "conformance_anchor": null,
+      "evidence": [
+        "E-DOCS-LENS-MODEL",
+        "E-RS3001-PROPERTY-LAWS",
+        "E-RS3002-PATCH",
+        "E-RS3002-VIEW",
+        "E-RS3003-TRANSFORM",
+        "E-RS3004-REGISTER",
+        "E-RS3005-COLLECTION",
+        "E-RS3006-CONFORMANCE",
+        "E-RS3007-EVOLUTION",
+        "E-RS3010-DECLARATIONS",
+        "E-SOTA-LAWS",
+        "E-SOTA-RUST-LAWS",
+        "E-TESTSUITE-CORPORA-AB",
+        "E-TESTSUITE-GRAPH",
+        "E-TESTSUITE-LML-CORE",
+        "E-TESTSUITE-LML-KV",
+        "E-TESTSUITE-LML-PARITY",
+        "E-TESTSUITE-LML-PRESERVATION",
+        "E-TESTSUITE-LML-RAW",
+        "E-TESTSUITE-LML-SHOP",
+        "E-TESTSUITE-MANIFEST",
+        "E-TESTSUITE-PORTABLE",
+        "E-TESTSUITE-RUNNERS",
+        "E-TESTSUITE-XML-KV"
+      ],
+      "gaps": [
+        "No mechanised proof.",
+        "Finite model covers representative clause behaviours only.",
+        "Shared runners do not replay all pinned corpora.",
+        "No runtime edition declarations."
+      ],
+      "deprecations": [],
+      "supersedes": null,
+      "superseded_by": null,
+      "changelog": [
+        {
+          "date": "Unreleased",
+          "edition": "1.0",
+          "change": "Initial working draft of the lens laws and canonical identity report."
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "E-CANON-RUBY": {
+      "repository": "canon",
+      "paths": [
+        "lib/canon.rb",
+        "lib/canon/xml/c14n.rb",
+        "lib/canon/json/jcs.rb",
+        "lib/canon/formatters/yaml_formatter.rb",
+        "lib/canon/digest.rb",
+        "lib/canon/comparison"
+      ],
+      "kind": "reference-implementation",
+      "description": "Canonical form, digest, and equivalence oracle for XML C14N 1.1, JSON JCS, and YAML."
+    },
+    "E-DOCS-BUILD": {
+      "repository": "docs",
+      "paths": [
+        ".github/workflows/generate.yml",
+        "metanorma.yml"
+      ],
+      "kind": "document-build",
+      "description": "Metanorma site build that renders HTML, PDF, XML, and RXL outputs and publishes the machine-readable index."
+    },
+    "E-DOCS-LENS-MODEL": {
+      "repository": "docs",
+      "paths": [
+        "tools/lens_laws_check.py",
+        "tools/fixtures/lens_laws_model.json",
+        "tools/fixtures/lens_law_optouts.json"
+      ],
+      "kind": "validation-pipeline",
+      "description": "Exhaustive finite-model check of the five lens laws, declared profile outcomes, and the opt-out clause snapshot."
+    },
+    "E-DOCS-VALIDATOR": {
+      "repository": "docs",
+      "paths": [
+        "tools/validate_docs.py",
+        "spec-index.json",
+        "spec-index.schema.json",
+        ".github/workflows/validate.yml"
+      ],
+      "kind": "validation-pipeline",
+      "description": "Validates the specification index, source headers, anchors, cross-references, cross-document links, evidence identifiers, and changelog consistency."
+    },
+    "E-RS3001-CORPUS": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/rs3001_corpus_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "RS 3001 fixture corpus semantic and parse checks."
+    },
+    "E-RS3001-FIXTURES": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/fixtures/rs3001/"
+      ],
+      "kind": "fixture-corpus",
+      "description": "Twenty-six RS 3001 LML fixtures (01-26), including the value-lattice, escape, and quoted-key fixtures."
+    },
+    "E-RS3001-PROPERTY-LAWS": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/property_laws_spec.rb",
+        "spec/lml/support/lml_property_support.rb"
+      ],
+      "kind": "property-suite",
+      "description": "LML property laws L1 to L5 over generated documents and the RS 3001 fixture corpus."
+    },
+    "E-RS3001-RUBY-SOURCE": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/ruby_source_generator_spec.rb",
+        "spec/lml/lutaml/lml/ruby_source_round_trip_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "LML-to-Ruby source generation and round-trip generator specs."
+    },
+    "E-RS3001-SYNTAX": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/rs3001_syntax_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "RS 3001 syntax examples for comments, packages, instances, and namespacing."
+    },
+    "E-RS3001-TRANSFER": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/json_transfer_spec.rb",
+        "spec/lml/lutaml/lml/yaml_transfer_spec.rb",
+        "spec/lml/lutaml/lml/xml_transfer_spec.rb",
+        "spec/lml/lutaml/lml/transfer_diagnostics_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "JSON, YAML, and XML document transfers and transfer diagnostics."
+    },
+    "E-RS3001-VALIDATOR": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/validator_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "LML validation rules: uniqueness, mandatory attributes, references, values sets, and scoping."
+    },
+    "E-RS3002-GRAPH-PARITY": {
+      "repository": "lutaml-rs",
+      "paths": [
+        "tests/graph_bindings.rs",
+        "tests/fixtures/graph/ruby_path_parity.json",
+        "tests/fixtures/graph/editing_parity.json"
+      ],
+      "kind": "executable-test",
+      "description": "Rust graph path binding sequence, Ruby path parity, and editing parity fixtures."
+    },
+    "E-RS3002-PATCH": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/path/patch_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Patch composition, application, and JSON wire serialization."
+    },
+    "E-RS3002-PATH": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/path/path_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Path parsing, matching, pattern, absolute/relative, and resolution examples."
+    },
+    "E-RS3002-RESOLVER": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/path/resolver_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Model path resolver behaviour."
+    },
+    "E-RS3002-VIEW": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/path/view_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Path-addressed views, mutation, ambiguity, and compiled lenses."
+    },
+    "E-RS3003-FORMAT": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/key_value/transformation_spec.rb",
+        "spec/lutaml/xml/transformation_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Key-value and XML format transformation specs."
+    },
+    "E-RS3003-LML": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/transform_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "LML transform specification tests."
+    },
+    "E-RS3003-TRANSFORM": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/transformation_spec.rb",
+        "spec/lutaml/model/transformation_builder_spec.rb",
+        "spec/lutaml/model/model_transformer_spec.rb",
+        "spec/lutaml/model/services/transformer_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Transform architecture, builders, model transforms, nested transforms, and collection transforms."
+    },
+    "E-RS3003-VALUE": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/value_transformation_comprehensive_spec.rb",
+        "spec/lutaml/model/transform_apply_value_map_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Value transformation coverage and value-map application."
+    },
+    "E-RS3004-GLOBAL": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/global_register_spec.rb",
+        "spec/lutaml/model/default_register_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Global and default register registration, lookup, removal, and fallback."
+    },
+    "E-RS3004-INTEGRATION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/collection_register_spec.rb",
+        "spec/lutaml/xml/register_spec.rb",
+        "spec/lutaml/xml/cross_register_plan_spec.rb",
+        "spec/lutaml/model/unregistered_context_resolution_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Register integration with collections, XML plans, and unregistered context resolution."
+    },
+    "E-RS3004-REGISTER": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/register_spec.rb",
+        "spec/lutaml/model/register_methods_spec.rb",
+        "spec/lutaml/model/register_key_value_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Model register construction, registration, resolution, substitution, and key-value registration."
+    },
+    "E-RS3004-RS-REGISTER": {
+      "repository": "lutaml-rs",
+      "paths": [
+        "tests/register_resolution.rs"
+      ],
+      "kind": "executable-test",
+      "description": "Rust LML-generated register selection, register round trips, and type substitutions."
+    },
+    "E-RS3005-COLLECTION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/collection_spec.rb",
+        "spec/lutaml/model/collection_validation_spec.rb",
+        "spec/lutaml/model/collection_mutation_spec.rb",
+        "spec/lutaml/model/collection_scalar_maps_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Collection configuration, types, validation, mutation, scalar maps, and ordering."
+    },
+    "E-RS3005-CUSTOM": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/custom_collection_spec.rb",
+        "spec/lutaml/model/custom_value_collection_json_spec.rb",
+        "spec/lutaml/model/lazy_collection_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Custom collection subclasses, value collections, and lazy collections."
+    },
+    "E-RS3005-RS-SORTING": {
+      "repository": "lutaml-rs",
+      "paths": [
+        "tests/collection_sorting.rs",
+        "tests/fixtures/collection_sorting.json"
+      ],
+      "kind": "executable-test",
+      "description": "Rust LML collection sort-key loading, direction, ties, and policy refusals."
+    },
+    "E-RS3005-SERIALIZATION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/key_value/transformation/collection_serializer_spec.rb",
+        "spec/lutaml/model/schema/generator/definitions_collection_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Collection serialization and schema generator collection definitions."
+    },
+    "E-RS3006-CONFORMANCE": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/xml/conformance/xml_namespaces_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "W3C Namespaces 1.0 conformance cases tagged NS-2, NS-6, and NS-7."
+    },
+    "E-RS3006-NAMESPACE-SUITE": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/xml/",
+        "spec/lutaml/model/namespace_versioning_spec.rb",
+        "spec/lutaml/model/lml_effective_namespace_spec.rb",
+        "spec/lutaml/model/lml_type_namespace_import_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Namespace-focused XML and model specs covering inheritance, prefixes, declarations, scoping, scenarios, and advanced features."
+    },
+    "E-RS3006-XML-KV": {
+      "repository": "lutaml-rs",
+      "paths": [
+        "tests/xml_kv_parity.rs",
+        "tests/fixtures/xml_kv_parity/cases.json"
+      ],
+      "kind": "executable-test",
+      "description": "Rust XML and key-value parity test over the pinned XML/key-value cases."
+    },
+    "E-RS3007-EVOLUTION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/evolution_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Runtime version detection, family routing, migration steps, chains, and non-mutation."
+    },
+    "E-RS3007-MODELS-VERSION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/models_version_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Models version declaration capture on LML documents."
+    },
+    "E-RS3010-CONFORMANCE": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lutaml/model/lml_conformance_spec.rb",
+        "spec/lutaml/model/lml_preservation_spec.rb",
+        "spec/lutaml/model/lml_parity_corpus_spec.rb",
+        "spec/lutaml/model/lml_shared_corpus_spec.rb",
+        "spec/lutaml/model/lml_ruby_interop_fixture_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Ruby replay of the LML conformance core, preservation, parity, shared, and portable interop corpora."
+    },
+    "E-RS3010-DECLARATIONS": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/declarations_spec.rb",
+        "spec/lml/lutaml/lml/compiled_model_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "LML declaration constructs: isa, defaults, render_nil, derive, enum payloads, string_format, mapping, and canonical forms."
+    },
+    "E-RS3010-GENERATION": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/ruby_source_generator_spec.rb",
+        "spec/lml/lutaml/lml/ruby_source_round_trip_spec.rb",
+        "spec/lml/lutaml/lml/xsd_importer_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "LML-to-Ruby source generation and XSD import implementation surfaces."
+    },
+    "E-RS3010-GRAMMAR": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/lml/lutaml/lml/grammar_lens_spec.rb",
+        "spec/lml/lutaml/lml/grammar_block_spec.rb",
+        "spec/lml/lutaml/lml/grammar_spec.rb"
+      ],
+      "kind": "executable-test",
+      "description": "Grammar-backed formats, grammar lens, and grammar block declarations."
+    },
+    "E-SOTA-LAWS": {
+      "repository": "lutaml",
+      "paths": [
+        "spec/sota/lens_laws_spec.rb",
+        "spec/sota/lens_laws_machinery_spec.rb",
+        "spec/sota/support/lens_laws.rb",
+        "spec/sota/support/lens_laws_shapes.rb",
+        "rakelib/sota.rake",
+        ".github/workflows/sota-laws.yml"
+      ],
+      "kind": "property-suite",
+      "description": "Seeded lens-law suite over XML engines, key-value adapters, shapes, corpus shapes, opt-out fallbacks, and registry validation. Run by rake sota:laws."
+    },
+    "E-SOTA-RUST-LAWS": {
+      "repository": "lutaml-rs",
+      "paths": [
+        "tests/canon_lens_laws.rs",
+        ".github/workflows/conformance.yml"
+      ],
+      "kind": "executable-test",
+      "description": "Rust lens-law tests using canon-rs canonical bytes and digests over KV plans, XML plans, portable runtime, and LML codecs."
+    },
+    "E-TESTSUITE-CORPORA-AB": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "runners/corpora/README.adoc",
+        "runners/corpora/run_ab.sh",
+        "runners/corpora/ab_parity.rb"
+      ],
+      "kind": "parity-harness",
+      "description": "Dependent-corpus A/B parity harness comparing native and Ruby lanes over eight corpora."
+    },
+    "E-TESTSUITE-GRAPH": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/graph/binding_sequence.json"
+      ],
+      "kind": "vector-corpus",
+      "description": "Shared live-graph protocol binding sequence fixture."
+    },
+    "E-TESTSUITE-LML-CORE": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml_conformance/core/index.json",
+        "corpus/lml_conformance/core/manifest.json",
+        "corpus/lml_conformance/core/schema.json",
+        "corpus/lml_conformance/core/schema.yaml"
+      ],
+      "kind": "vector-corpus",
+      "description": "LML core conformance cases (core-v2) with Ruby-native and portable-exact profiles."
+    },
+    "E-TESTSUITE-LML-KV": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml/kv_model.lml",
+        "corpus/lml/kv_model.expected.json"
+      ],
+      "kind": "vector-corpus",
+      "description": "Key-value model hydration and emission fixture."
+    },
+    "E-TESTSUITE-LML-PARITY": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml_conformance/parity/index.json",
+        "corpus/lml_conformance/parity/manifest.json",
+        "corpus/lml_conformance/parity/schema.json",
+        "corpus/lml_conformance/parity/schema.yaml"
+      ],
+      "kind": "vector-corpus",
+      "description": "Cross-format LML parity cases (JSON, TOML, XML, YAML, hash, jsonl, yamls, LML)."
+    },
+    "E-TESTSUITE-LML-PRESERVATION": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml_conformance/preservation/index.json",
+        "corpus/lml_conformance/preservation/manifest.json",
+        "corpus/lml_conformance/preservation/schema.json",
+        "corpus/lml_conformance/preservation/schema.yaml"
+      ],
+      "kind": "vector-corpus",
+      "description": "LML preservation cases for namespaces, order, CDATA, states, cardinality, enums, and imports."
+    },
+    "E-TESTSUITE-LML-RAW": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml_conformance/float_vectors.json",
+        "corpus/lml_conformance/float_vectors.generator.rb",
+        "corpus/lml_conformance/r2_refusals.json",
+        "corpus/lml_conformance/r2_refusals.generator.rb",
+        "corpus/lml_conformance/ruby_portable_interop.json",
+        "corpus/lml_conformance/ruby_portable_interop.generator.rb"
+      ],
+      "kind": "vector-corpus",
+      "description": "Float wire vectors, R2 refusal vectors, and portable interop golden."
+    },
+    "E-TESTSUITE-LML-SHOP": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/lml/shop/shop.lml",
+        "corpus/lml/shop/expected.json",
+        "corpus/lml/shop/expected.lml",
+        "corpus/lml/shop/expected.xml",
+        "corpus/lml/shop/expected_default.xml",
+        "corpus/lml/shop/expected_other.xml"
+      ],
+      "kind": "vector-corpus",
+      "description": "Canonical Shop LML document and its JSON, canonical LML, and XML transfers."
+    },
+    "E-TESTSUITE-MANIFEST": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "manifest.json",
+        "tools/validate_manifest.py"
+      ],
+      "kind": "manifest",
+      "description": "Pins every corpus file by SHA-256 and records source repository revisions."
+    },
+    "E-TESTSUITE-PORTABLE": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/portable/ruby-polymorphic-kennel.bundle.json",
+        "corpus/portable/runtime_samples.json",
+        "corpus/portable/serialization_hooks_bundle.json"
+      ],
+      "kind": "vector-corpus",
+      "description": "Portable-exact-json-v1 declaration bundles and runtime samples."
+    },
+    "E-TESTSUITE-RUNNERS": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "runners/ruby/run.rb",
+        "runners/rust/src/main.rs",
+        "runners/python/run.py",
+        "runners/node/run.mjs"
+      ],
+      "kind": "executable-test",
+      "description": "Cross-runtime runners replaying the LML shop, key-value model, and portable interop fixtures."
+    },
+    "E-TESTSUITE-XML-KV": {
+      "repository": "lutaml-testsuite",
+      "paths": [
+        "corpus/xml_kv_parity/cases.json"
+      ],
+      "kind": "vector-corpus",
+      "description": "Ruby-generated XML and key-value plan parity cases."
+    }
+  },
+  "compatibility_matrix": [
+    {
+      "edition": "1.0",
+      "documents": [
+        "RS 3001",
+        "RS 3002",
+        "RS 3003",
+        "RS 3004",
+        "RS 3005",
+        "RS 3006",
+        "RS 3007"
+      ],
+      "stabilisation_status": "legacy-published",
+      "runtime_edition_declarations_applicable": true,
+      "runtime_declarations_recorded": 0
+    },
+    {
+      "edition": "1.0",
+      "documents": [
+        "RS 3010",
+        "LutaML Policy 1",
+        "LutaML TR 1"
+      ],
+      "stabilisation_status": "draft",
+      "runtime_edition_declarations_applicable": false,
+      "runtime_declarations_recorded": 0
+    }
+  ],
+  "runtime_edition_declarations": {
+    "declaration_schema": 1,
+    "recorded": []
+  }
+}

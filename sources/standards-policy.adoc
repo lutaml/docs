@@ -1,0 +1,648 @@
+= LutaML -- Specification Family Governance, Editions and Conformance Policy
+:edition: 1.0
+:doctype: standard
+:docnumber: LutaML Policy 1
+:status: working-draft
+:security: unrestricted
+:committee: LutaML
+:committee-type: technical
+:imagesdir: images
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:fullname: Ronald Tse
+:surname: Tse
+:givenname: Ronald
+:affiliation: Ribose
+:local-cache-only:
+:data-uri-image:
+:publisher: Ribose Inc.
+:pub-address: 167-169 Great Portland Street + \
+5th Floor + \
+London + \
+W1W 5PF + \
+United Kingdom
+
+[[policy-status]]
+== Status of this document
+
+This document is LutaML Policy 1, Edition 1.0, and is a *working draft*. It
+records the proposed governance rules for the LutaML specification family:
+edition status, changelog practice, conformance traceability, extension and
+deprecation rules, runtime edition declarations, and the machine-readable
+specification index.
+
+This policy has not been approved, adopted, or stabilised, and no approval
+record is recorded in this repository as of 2026-12-31. Until the repository
+owner records such an approval, the published editions of the individual
+specifications remain governed by their own document headers and by the
+normative prose of those editions. Nothing in this policy changes a published
+requirement retroactively.
+
+The machine-readable record of this document is the `LutaML Policy 1` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| Unreleased | 1.0 | Initial working draft of the specification family governance policy.
+|===
+
+== Scope
+
+This policy applies to the LutaML specification family in this repository:
+
+* RS 3001 -- LutaML Language
+* RS 3002 -- LutaML Path
+* RS 3003 -- LutaML Transforms
+* RS 3004 -- LutaML Model Register
+* RS 3005 -- LutaML Model Collections
+* RS 3006 -- LutaML XML Namespaces
+* RS 3007 -- LutaML Model Evolution
+* RS 3010 -- LutaML LML declarations
+
+It also applies to the accompanying technical report
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1], *Lens Laws,
+Canonical Identity and Conformance Semantics*, which defines the shared
+round-trip and canonical-identity contract used by the conformance sections of
+the specifications.
+
+RS 3008 and RS 3009 are unassigned. Their numbers are not reserved by this
+policy, and they may not be used by any document or implementation without an
+explicit decision of the repository owner.
+
+This policy does not redefine the semantics of any specification. Model
+evolution in RS 3007 governs the versioning of *models and grammars*; this
+policy governs the versioning of the *specifications themselves*.
+
+== Normative references
+
+* RS 3001 -- LutaML Language
+* RS 3002 -- LutaML Path
+* RS 3003 -- LutaML Transforms
+* RS 3004 -- LutaML Model Register
+* RS 3005 -- LutaML Model Collections
+* RS 3006 -- LutaML XML Namespaces
+* RS 3007 -- LutaML Model Evolution
+* RS 3010 -- LutaML LML declarations
+* LutaML TR 1 -- Lens Laws, Canonical Identity and Conformance Semantics
+* https://github.com/lutaml/lutaml-testsuite[`lutaml/lutaml-testsuite`] --
+  the cross-runtime conformance corpus and runners
+* https://github.com/lutaml/canon[`lutaml/canon`] -- the canonical form,
+  digest and equivalence oracle
+
+== Terms and definitions
+
+=== edition
+
+normative snapshot of a specification, identified by the document number and
+the `:edition:` value (for example, `RS 3001`, Edition `1.0`)
+
+=== revision
+
+editorial correction to an edition that does not add, remove, or alter a
+normative requirement; a revision is recorded in the edition changelog and does
+not create a new edition
+
+=== header status
+
+the value of the `:status:` attribute in a specification source file;
+`published` and `working-draft` are the values in use in this repository
+
+=== stabilisation status
+
+the review state of an edition under this policy; one of `draft`,
+`legacy-published`, `stabilisation-candidate`, `stable`, `superseded`, or
+`retired`
+
+=== stable edition
+
+an edition that has completed the stabilisation review defined in this policy
+and whose approval is recorded in the specification index; no edition in this
+repository has yet been recorded as stable under this policy
+
+=== legacy-published
+
+a `published` edition that predates this policy and has not been reviewed under
+it; its publication date and header status are recorded, but no stabilisation
+review, approval record, or errata register is recorded for it
+
+=== specification index
+
+the machine-readable JSON document at `spec-index.json` that records every
+document in this repository, its edition and status, its changelog, its
+conformance evidence, and the evidence catalogue
+
+=== evidence identifier
+
+an identifier of the form `E-<SPEC>-<NAME>` that names an executable test,
+fixture corpus, vector corpus, or validation pipeline in a LutaML repository
+
+=== conformance claim
+
+a statement by an implementation that it conforms to a named specification
+edition, a named conformance class, and (where applicable) a named law profile
+
+=== runtime edition declaration
+
+a machine-readable statement in a runtime package's release metadata naming
+the specification editions that the runtime release implements
+
+=== extension
+
+a syntax, API, or behaviour added by an implementation beyond the normative
+provisions of a specification edition
+
+[[policy-editions]]
+== Edition lifecycle
+
+=== Lifecycle states
+
+An edition of a specification occupies exactly one stabilisation state at a
+time:
+
+[cols="1,2,3",options="header"]
+|===
+| State | Meaning | Allowed transitions
+
+| `draft`
+| Work in progress; content may change without notice.
+| to `stabilisation-candidate`, or to `retired`
+
+| `legacy-published`
+| Published before this policy took effect; not yet reviewed under the policy.
+| to `stabilisation-candidate` (review), or to `superseded` when an edition
+  under this policy replaces it
+
+| `stabilisation-candidate`
+| Review is open; no approval has been recorded.
+| to `stable`, or back to `draft`
+
+| `stable`
+| Review is complete and the approval record is present in the specification
+  index.
+| to `superseded` or `retired`
+
+| `superseded`
+| Replaced by a later edition named in the specification index.
+| terminal
+
+| `retired`
+| Withdrawn; no longer maintained.
+| terminal
+|===
+
+The four criteria for the transition from `stabilisation-candidate` to
+`stable` are:
+
+. every normative requirement group defined in the specification's conformance
+  section is traced either to an evidence identifier or to an explicit,
+  recorded gap;
+. no open normative erratum is recorded against the candidate;
+. the documentation build completes without errors and every cross-reference
+  is resolved;
+. an approval record naming the edition, the approver, and the approval date is
+  recorded in the specification index.
+
+None of the four criteria has been recorded as complete for any edition in this
+repository as of 2026-12-31. In particular, the `published` header status of
+RS 3001 through RS 3007 records the publication date in the document header; it
+does not constitute a stabilisation approval under this policy.
+
+=== Edition numbering and change classes
+
+An edition number has the form `x.y`. A change to a specification is one of:
+
+[cols="1,2,3",options="header"]
+|===
+| Class | Definition | Effect
+
+| Editorial
+| Does not alter a normative requirement: typographical corrections, wording
+  clarification that preserves meaning, link and anchor maintenance, added
+  examples, added informative notes.
+| Same edition; recorded in the changelog as a revision.
+
+| Backward-compatible normativity addition
+| Adds a new optional construct, requirement, conformance class, or evidence
+  reference without invalidating documents or implementations conforming to the
+  prior edition.
+| New edition `x.(y+1)`.
+
+| Normative change
+| Adds, removes, or alters a requirement in a way that can invalidate a
+  conforming document or implementation.
+| New edition `(x+1).0`.
+|===
+
+=== Changelog requirements
+
+Every specification source contains an `Edition status and history` section
+whose changelog table records, for each entry, the date, the edition, and a
+summary of the change. Entries before the current policy are reconstructed from
+the repository history and are marked with their historical dates. An entry
+whose change has not yet been published is dated `Unreleased`.
+
+The `changelog` array of each entry in `spec-index.json` carries the same
+entries in machine-readable form. The entries in the index and the table in the
+source are kept identical by validation.
+
+[[policy-conformance]]
+== Conformance
+
+=== Requirement keywords
+
+For editions published after this policy takes effect, the following keywords
+apply: *shall* and *shall not* express a requirement; *should* and *should not*
+express a recommendation whose omission requires a stated reason; *may*
+expresses a permission; *can* expresses a capability or possibility.
+
+Edition 1.0 of the existing specifications predates this keyword convention.
+Its normative prose remains normative as written. The conformance section of
+each specification identifies the requirement groups of that edition and maps
+them to evidence; it does not reclassify prose that was normative in the
+published edition.
+
+=== Conformance classes
+
+Each specification's conformance section defines one or more conformance
+classes. A conformance class names the surface to which a claim applies (for
+example, parsing, serialization, path resolution, or transform execution). A
+conformance claim shall state:
+
+. the document number and edition;
+. the conformance class or classes claimed;
+. the evidence identifier or identifiers on which the claim relies;
+. every applicable opt-out clause together with its rationale, where the
+  claimed surface is subject to a law profile;
+. the stabilisation status of the edition when the edition is not `stable`.
+
+An implementation shall not claim conformance to a `draft` or
+`legacy-published` edition without also stating that status in the claim. A
+claim that suppresses a documented opt-out is not a conforming claim.
+
+=== Evidence kinds and status
+
+Each evidence identifier in `spec-index.json` has one of the following kinds:
+
+[cols="1,2",options="header"]
+|===
+| Kind | Meaning
+
+| `executable-test`
+| A repository test file or suite that executes the requirement group.
+
+| `fixture-corpus`
+| Input documents or fixtures used to exercise a requirement group, whether
+  directly by a test or through a runner.
+
+| `vector-corpus`
+| Versioned cross-runtime vectors with recorded expected results.
+
+| `property-suite`
+| A property-based or seeded generated suite that checks a law over generated
+  shapes.
+
+| `manifest`
+| A signed or checksummed inventory that pins corpus files and source
+  revisions.
+
+| `parity-harness`
+| A harness that compares two or more implementations or lanes over a shared
+  corpus.
+
+| `reference-implementation`
+| An implementation of a normative mechanism used as an oracle, not itself a
+  conformance requirement.
+
+| `validation-pipeline`
+| A script or workflow that checks the specification repository itself.
+
+| `document-build`
+| The build workflow that renders and publishes the specifications.
+|===
+
+Each requirement row in a specification's conformance section records one of
+the following status values:
+
+[cols="1,2",options="header"]
+|===
+| Status | Meaning
+
+| `executable`
+| At least one executable test exercises the requirement group.
+
+| `vector`
+| A versioned cross-runtime vector exists for the requirement group.
+
+| `partial`
+| Evidence exists but does not cover the whole requirement group or is not
+  executed by the shared runners; the gap is stated in the row.
+
+| `gap`
+| No executable evidence is recorded for the requirement group.
+
+| `non-normative`
+| The material is an implementation surface or explanatory text, not a
+  conformance requirement.
+|===
+
+Evidence records the existence and location of checks. It does not by itself
+certify that any implementation passes those checks; the result of a run is
+reported by the continuous integration workflow of the repository that owns the
+evidence.
+
+=== Lens-law profiles
+
+The shared round-trip laws are defined in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1]. A
+serialization lane that cannot satisfy a law shall declare an opt-out clause
+from the closed clause vocabulary defined in TR 1, shall supply a non-empty
+rationale, and shall pass the fallback assertion attached to the clause. A lane
+profile without a registered clause for a failing law is a conformance defect,
+not an undocumented exception.
+
+[[policy-extensions]]
+== Extensions and versioning process
+
+=== Extension rules
+
+An implementation may add syntax, API surfaces, or behaviour beyond a
+specification edition. An extension:
+
+. shall be opt-in and documented by the implementing project;
+. shall not change the meaning or acceptance of any document that is valid
+  under the unextended edition;
+. shall not introduce an ambiguity with a standard construct;
+. shall be named and versioned by the implementing project;
+. should declare the specification edition it extends.
+
+An extension is not a specification construct. A document that relies on an
+extension is not conforming to the edition unless it remains valid when the
+extension is ignored or removed, or an edition that standardises the construct
+exists and is cited.
+
+=== Change proposal process
+
+The proposed process for changing a specification is:
+
+. a proposal is recorded as an issue in `lutaml/docs`, naming the document,
+  edition, requirement group, and proposed change class;
+. a draft edit is prepared together with the conformance evidence update and
+  the changelog entry;
+. the specification index and the evidence catalogue are updated in the same
+  change;
+. the review verifies the traceability of every new or changed requirement;
+. the repository owner records approval and the resulting edition status.
+
+Until the owner records an approval, a change remains a working-draft edit.
+
+=== Version declarations
+
+LML documents declare the language version with the `lml "x.y"` prologue
+defined in RS 3001. Models declare their schema version with the `models`
+header defined in RS 3001 and RS 3007. Runtime models may declare a schema
+version with the `version` declaration defined in RS 3007. These declarations
+version *documents and models*; they are distinct from the specification
+edition.
+
+== Deprecation policy
+
+[[policy-deprecation]]
+A construct or requirement is deprecated only when a replacement is documented
+and the earliest edition at which the construct may be removed is named. The
+deprecation stages are:
+
+[cols="1,3,2",options="header"]
+|===
+| Stage | Meaning | Removal
+
+| `active`
+| Normative or permitted without restriction.
+| Not applicable.
+
+| `deprecated`
+| Still accepted for the editions that claim it; a replacement or migration path is documented.
+| The earliest removal edition is recorded; removal does not occur before a major edition (`(x+1).0`).
+
+| `removed`
+| No longer accepted by the edition that removed it.
+| Recorded in the changelog and in the specification index `deprecations` array.
+|===
+
+A deprecated construct shall remain accepted by every runtime that claims the
+edition in which it is specified as active or deprecated. Removal of an
+established construct requires an explicit owner decision recorded in the
+edition changelog; it is never an editorial change. The specification index
+records current deprecations in the `deprecations` array of each document
+entry; the array is empty for all edition 1.0 documents at the date of this
+draft.
+
+[[policy-runtime-declarations]]
+== Runtime edition declarations and compatibility matrix
+
+=== Declaration format
+
+A runtime release should publish the specification editions it implements in
+its release metadata. The recommended machine-readable form is a JSON object
+with the following keys:
+
+[source,json]
+----
+{
+  "declaration_schema": 1,
+  "runtime": "lutaml",
+  "version": "x.y.z",
+  "editions": {
+    "RS 3001": "1.0",
+    "RS 3002": "1.0"
+  },
+  "conformance": {
+    "lutaml-testsuite": 1
+  }
+}
+----
+
+The recommended carrier per ecosystem is a package metadata field named
+`lutaml_spec_editions` containing that JSON object: for Ruby, a gemspec
+metadata key; for Rust, `[package.metadata.lutaml]` in `Cargo.toml`; for npm,
+`lutamlSpecEditions` in `package.json`; for Python, a distribution metadata
+field `Lutaml-Spec-Editions`. A runtime that omits the field makes no edition
+declaration; it must not be treated as claiming compatibility with any edition.
+
+[[policy-compatibility-matrix]]
+=== Compatibility matrix
+
+The compatibility matrix for the current document family is:
+
+[cols="1,1,1,2,2,3",options="header"]
+|===
+| Document | Edition | Header status | Stabilisation | Runtime edition declarations | Executable evidence recorded
+
+| RS 3001
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| RS 3001 fixture corpus, property laws L1--L5, LML conformance vectors
+
+| RS 3002
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| Path, resolver, view and patch specs; Rust graph parity fixture
+
+| RS 3003
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| Transform, value-transform and model-transformer specs; LML transform spec
+
+| RS 3004
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| Register, global-register and register-integration specs; Rust register resolution test
+
+| RS 3005
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| Collection specs; Rust collection sorting test
+
+| RS 3006
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| W3C namespace conformance specs; XML/key-value parity vectors
+
+| RS 3007
+| 1.0
+| `published`
+| `legacy-published`
+| none recorded
+| Evolution spec; model-version declaration spec
+
+| RS 3010
+| 1.0
+| `working-draft`
+| `draft`
+| none recorded
+| LML declarations specs; LML conformance corpora
+
+| LutaML Policy 1
+| 1.0
+| `working-draft`
+| `draft`
+| not applicable
+| Specification validation script
+
+| LutaML TR 1
+| 1.0
+| `working-draft`
+| `draft`
+| not applicable
+| Lens-law suites and finite-model checker
+|===
+
+The "runtime edition declarations" column records declarations emitted under
+this policy. As of 2026-12-31 no runtime release metadata field in this format
+has been recorded in the specification index. The `lutaml-testsuite` manifest
+pins the source revisions of the Ruby `lutaml` gem and the Rust `lutaml-rs`
+crate that produce its golden files; that pinning is evidence provenance, not a
+runtime edition declaration.
+
+[[policy-spec-index]]
+== Machine-readable specification index
+
+`spec-index.json` at the repository root is the machine-readable index of this
+global document family. It is published with the documentation site at
+https://www.lutaml.org/docs/spec-index.json. Its JSON Schema is
+`spec-index.schema.json`.
+
+The index contains:
+
+* `repositories` -- the repositories referenced by evidence records, with the
+  inspected revision and date;
+* `documents` -- one entry for every source document, with `docnumber`,
+  `kind`, `slug`, `source`, `title`, `edition`, `header_status`,
+  `published_date`, `stabilisation_status`, `status_anchor`,
+  `conformance_anchor`, `evidence`, `gaps`, `deprecations`, `supersedes`,
+  `superseded_by`, and `changelog`;
+* `evidence` -- the evidence catalogue, mapping each evidence identifier to
+  its repository, paths, kind, description, and any workflow that runs it;
+* `compatibility_matrix` -- the edition rows published in this policy;
+* `runtime_edition_declarations` -- the declaration schema version and the
+  currently recorded runtime declarations (empty at the date of this draft).
+
+Consumers should read the index rather than scraping the source headers. A
+runtime release that adds an edition declaration records the editions it
+supports under the format above; the specification index records only
+declarations that have actually been published.
+
+[[policy-validation]]
+== Documentation build and validation
+
+The specification site is rendered by the Metanorma build in
+`.github/workflows/generate.yml` (`E-DOCS-BUILD`), which publishes the HTML,
+PDF, XML, and RXL outputs of every document in `metanorma.yml` together with
+`spec-index.json` and `spec-index.schema.json`.
+
+`.github/workflows/validate.yml` runs two checks independent of the Metanorma
+build:
+
+. `tools/validate_docs.py` (`E-DOCS-VALIDATOR`) checks the specification index
+  against every source header, the `metanorma.yml` source list, the README
+  document list, explicit anchor uniqueness, internal cross-references,
+  cross-document links to this site, evidence identifiers, changelog
+  consistency, and required status and conformance sections;
+. `tools/lens_laws_check.py` (`E-DOCS-LENS-MODEL`) checks the finite model of
+  the lens laws defined in TR 1 against the declared opt-out profile
+  expectations and the opt-out clause snapshot.
+
+Both checks use only the Python standard library so that they can run in any
+continuous integration environment without installing the documentation
+toolchain. The Metanorma build in `generate.yml` remains the authority for
+rendering and for the structure of the published HTML and PDF outputs.
+
+=== Stable anchors
+
+Material that is cross-referenced within a document, from another document, or
+from the specification index carries an explicit AsciiDoc anchor of the form
+`[[<id>]]`. Anchor identifiers are lower-case, hyphenated, and stable across
+editorial revisions. Section headings alone do not create stable anchors for
+cross-reference purposes because their rendered identifiers may change when
+titles or the rendering engine change.
+
+=== Cross-document links
+
+A link from one specification to another uses the published documentation URL
+`https://www.lutaml.org/docs/documents/<slug>.html` with an optional explicit
+anchor fragment. The validation script checks that the slug names a document in
+the specification index and that a fragment names an explicit anchor in that
+document.
+
+[[policy-gaps]]
+== Recorded gaps
+
+The following gaps are recorded at the date of this draft and are not resolved
+by this policy document:
+
+. No edition has been designated `stable`; owner approval and review records
+  are absent.
+. RS 3008 and RS 3009 are unassigned.
+. No runtime release metadata declares supported specification editions.
+. The `lutaml-testsuite` runners currently replay the LML shop, key-value
+  model, and portable interop fixtures; the remaining pinned corpora (LML core,
+  parity, preservation, float and refusal vectors, graph binding, and XML/key
+  value parity) are pinned by the manifest and exercised by repository-local
+  suites rather than by the shared runners.
+. Several requirement groups in the individual specifications are recorded as
+  `partial` or `gap` in their conformance tables.

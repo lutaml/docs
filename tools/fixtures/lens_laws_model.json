@@ -1,0 +1,246 @@
+{
+  "model_version": 1,
+  "description": "Finite abstract model of the five LutaML lens laws. Each profile declares a document-feature domain, lane capabilities, the expected law outcomes, and the opt-out clause for each violated law. tools/lens_laws_check.py checks every profile exhaustively.",
+  "domain": {
+    "attributes": ["a", "b"],
+    "states": ["absent", "null", "empty", "alpha", "beta"],
+    "tokens": ["c1", "pi1", "u1"],
+    "residue_max_length": 2,
+    "edit_values": ["alpha", "beta"]
+  },
+  "profiles": [
+    {
+      "id": "lossless-ordered",
+      "description": "A lane that preserves document order, residue, and every attribute state satisfies all five laws over the full document-feature domain.",
+      "document_features": ["clean", "residue", "empty", "null", "omitted", "reordered"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "satisfied",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {}
+    },
+    {
+      "id": "lossless-ordered-strict",
+      "description": "The same lossless lane with strict absent/null state marks satisfies all five laws.",
+      "document_features": ["clean", "residue", "empty", "null", "omitted", "reordered"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": ["a", "b"]
+      },
+      "expected": {
+        "get_put": "satisfied",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {}
+    },
+    {
+      "id": "order-normalizing",
+      "description": "A lane that emits attributes in mapping order fails GetPut for reordered input documents and satisfies the remaining laws.",
+      "document_features": ["clean", "reordered"],
+      "capabilities": {
+        "order": "canonical",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "element_order_normalized"
+      }
+    },
+    {
+      "id": "residue-dropping",
+      "description": "A lane that omits unmodeled residue fails GetPut for residue-bearing documents and fails ComplementStability, while PutGet, PutPut, and EditAwarePut hold.",
+      "document_features": ["clean", "residue"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": true,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "violated"
+      },
+      "clauses": {
+        "get_put": "comment_dropped",
+        "complement_stability": "comment_dropped"
+      }
+    },
+    {
+      "id": "empty-omitting",
+      "description": "A lane that omits explicitly empty values fails GetPut, PutGet, and EditAwarePut for the XML clause name; PutPut holds and ComplementStability is out of domain because no residue documents are selected.",
+      "document_features": ["clean", "empty"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": true,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "violated",
+        "put_put": "satisfied",
+        "edit_aware_put": "violated",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "empty_omitted",
+        "put_get": "empty_omitted",
+        "edit_aware_put": "empty_omitted"
+      }
+    },
+    {
+      "id": "empty-omitting-kv",
+      "description": "The same omission behaviour under the key-value clause name; the abstract outcomes are identical and the clause name differs by lane.",
+      "document_features": ["clean", "empty"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": true,
+        "omit_null": false,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "violated",
+        "put_put": "satisfied",
+        "edit_aware_put": "violated",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "kv_empty_omitted",
+        "put_get": "kv_empty_omitted",
+        "edit_aware_put": "kv_empty_omitted"
+      }
+    },
+    {
+      "id": "null-omitting-kv",
+      "description": "A key-value lane that omits null values fails GetPut only: on model comparison absent and null coalesce, so PutGet, EditAwarePut, and PutPut hold.",
+      "document_features": ["clean", "null"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": true,
+        "materialize_absent": false,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "kv_null_omitted"
+      }
+    },
+    {
+      "id": "nil-omitting-strict",
+      "description": "The same null omission under strict state marks fails GetPut (nil omitted) and PutGet (the absent/null mark changes while the value survives), while EditAwarePut remains non-strict and holds.",
+      "document_features": ["clean", "null"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": true,
+        "materialize_absent": false,
+        "strict_attrs": ["a", "b"]
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "violated",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "nil_omitted",
+        "put_get": "state_mark_normalized"
+      }
+    },
+    {
+      "id": "absent-materializing-strict",
+      "description": "A lane that materializes absent values as null fails GetPut and strict PutGet, while PutPut, EditAwarePut, and ComplementStability hold.",
+      "document_features": ["clean", "omitted"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": true,
+        "strict_attrs": ["a", "b"]
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "violated",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "absent_materialized",
+        "put_get": "absent_materialized"
+      }
+    },
+    {
+      "id": "absent-materializing-kv",
+      "description": "The same materialization under non-strict model comparison fails GetPut only, matching the key-value omitted-keys declaration.",
+      "document_features": ["clean", "omitted"],
+      "capabilities": {
+        "order": "preserve",
+        "drop_residue": false,
+        "omit_empty": false,
+        "omit_null": false,
+        "materialize_absent": true,
+        "strict_attrs": []
+      },
+      "expected": {
+        "get_put": "violated",
+        "put_get": "satisfied",
+        "put_put": "satisfied",
+        "edit_aware_put": "satisfied",
+        "complement_stability": "satisfied"
+      },
+      "clauses": {
+        "get_put": "absent_materialized"
+      }
+    }
+  ]
+}

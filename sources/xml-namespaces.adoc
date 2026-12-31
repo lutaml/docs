@@ -359,6 +359,7 @@ Results in:
 ----
 
 
+[[attribute-namespace]]
 === Attribute namespace handling
 
 ==== General
@@ -1337,3 +1338,113 @@ puts ceramic.to_xml
   </ceramic>
 XML
 ----
+
+[[rs3006-status]]
+== Edition status and history
+
+This document is RS 3006, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-22. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3006` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-22 | 1.0 | Initial publication of the XML Namespaces specification.
+| 2026-10-07 | 1.0 | Fixed source line wrapping.
+| 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3006-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3006, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+The canonical equivalence oracle used to compare namespace-normalized XML
+documents is defined in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+=== Conformance classes
+
+RS 3006 XML namespace model:: implements the W3C Namespaces in XML 1.0 rules
+for declarations, default and prefixed namespaces, scope, and unprefixed
+attributes.
+RS 3006 XML namespace mapping:: applies the model-level and mapping-level
+namespace and prefix rules of this document, including the clearing,
+inheritance, retention, and change scenarios.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3006-R1
+| XML namespace fundamentals: declarations, default and prefixed namespaces,
+  scope, and unprefixed attributes (the NS-2, NS-6, and NS-7 cases)
+| XML namespace fundamentals; Normative references
+| `E-RS3006-CONFORMANCE`
+| executable (ten requirement-tagged cases: NS-2-1 to NS-2-3, NS-6-1 to NS-6-3,
+  NS-7-1 to NS-7-4)
+
+| RS3006-R2
+| Model-level and mapping-level element namespace rules: namespace selection,
+  inheritance, `namespace: nil`, prefix selection, and declaration placement
+| Namespace operations -> Element mapping
+| `E-RS3006-NAMESPACE-SUITE`, `E-RS3006-CONFORMANCE`
+| executable
+
+| RS3006-R3
+| Attribute namespace rules and the attribute namespace scenarios: no
+  namespace, same namespace, different namespace, clearing, retaining,
+  changing, and prefixing
+| Namespace operations -> Attribute mapping; Scenarios -> Attribute namespace
+  handling
+| `E-RS3006-NAMESPACE-SUITE`
+| executable
+
+| RS3006-R4
+| Namespace scenarios and advanced features: nested changes, multiple
+  declarations, collection element namespaces, automatic merging, polymorphic
+  collection mapping, and prefix conflict resolution
+| Namespace scenarios; Advanced namespace features
+| `E-RS3006-NAMESPACE-SUITE`
+| executable
+
+| RS3006-R5
+| XML and key-value plan parity for namespace decisions
+| Serialization lanes; implementation cross-reference
+| `E-RS3006-XML-KV`, `E-TESTSUITE-XML-KV`
+| vector (pinned parity cases are consumed by the Rust XML/key-value parity
+  test; the shared testsuite runners do not replay them)
+
+| RS3006-N1
+| Canonical namespace equivalence oracle (inclusive C14N 1.1 with namespace
+  normalization)
+| LutaML TR 1; oracle, not a requirement
+| `E-CANON-RUBY`
+| non-normative
+
+|===
+
+=== Recorded gaps
+
+* The W3C requirement-tagged conformance suite covers ten cases (NS-2, NS-6,
+  NS-7); the remaining namespace rules are exercised by the broader
+  namespace-focused specs without W3C requirement identifiers.
+* Namespace conformance evidence is repository-local Ruby test code plus the
+  pinned XML/key-value parity vectors consumed by the Rust parity test; the
+  shared testsuite runners do not replay those vectors.

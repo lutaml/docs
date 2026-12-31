@@ -1577,3 +1577,98 @@ This tutorial demonstrated:
 
 The progression from simple to complex features shows how LutaML collections
 can be used to build sophisticated data management systems.
+
+[[rs3005-status]]
+== Edition status and history
+
+This document is RS 3005, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-20. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3005` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-20 | 1.0 | Initial publication and repository import.
+| 2025-02-21 | 1.0 | Documentation update.
+| 2025-02-22 | 1.0 | Renumbered documents in the specification family.
+| 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3005-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3005, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+
+=== Conformance classes
+
+RS 3005 Collection model:: defines root, named, nested, keyed model, and keyed
+value collections with their configuration and mapping rules.
+RS 3005 Collection serialization:: serializes collections to XML, YAML, and
+JSON according to the collection mapping rules.
+RS 3005 Collection behavior:: implements the Enumerable interface, validation,
+initialization, and ordered-collection behaviour.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3005-R1
+| Collection configuration and collection types: root, named, nested, keyed
+  model, and keyed value collections
+| Collection types
+| `E-RS3005-COLLECTION`
+| executable
+
+| RS3005-R2
+| Collection serialization for XML, YAML, and JSON; mapping rules; root
+  element override
+| Collection serialization; Collection mapping rules
+| `E-RS3005-COLLECTION`, `E-RS3005-SERIALIZATION`
+| executable
+
+| RS3005-R3
+| Collection behaviors: Enumerable interface, validation, initialization, and
+  collection operations
+| Collection behaviors; Operations
+| `E-RS3005-COLLECTION`, `E-RS3005-CUSTOM`
+| executable
+
+| RS3005-R4
+| Ordered collections and collection sort configuration
+| Advanced collection features -> Ordered collections
+| `E-RS3005-COLLECTION`, `E-RS3005-RS-SORTING`
+| partial (Ruby ordered collection specs and the Rust sort-key loader test
+  exist; no shared cross-runtime collection corpus exists)
+
+| RS3005-R5
+| Custom collection subclasses and value collections
+| Operations; Advanced collection features; implementation surface
+| `E-RS3005-CUSTOM`, `E-RS3005-SERIALIZATION`
+| executable
+
+|===
+
+=== Recorded gaps
+
+* No `lutaml-testsuite` collection corpus is replayed by the shared runners;
+  collection parity is covered by repository-local Ruby specs and the Rust
+  sorting fixture.
+* The Rust collection sorting test covers sort-key loading and policy
+  rejection, not full collection serialization parity.
