@@ -75,6 +75,14 @@ those data models.
 
 Other aspects of the LutaML language are defined in separate documents.
 
+The canonical LML profile and interchange contract for language profiles
+(Primmel, Selagraph, and other language profiles expressed in standard LML) is
+defined in LutaML Profile 1, published at
+https://www.lutaml.org/docs/documents/lml-profiles.html[LutaML -- Language
+Profiles and Interchange]. Profiles add no keyword or production to the LML
+grammar defined in this document; a profile is a model package and manifest
+carried by the standard constructs of this document.
+
 
 [bibliography]
 == Normative references
@@ -2173,6 +2181,7 @@ instances Glazes {
 }
 ----
 
+[[rs3001-canonical-form]]
 == Canonical form
 
 [NOTE]
@@ -2329,6 +2338,7 @@ https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
 | 2026-10-20 | 1.0 | Added the informative canonical form, the formal value-semantics annex, and the language-version prologue.
 | 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
 | Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+| Unreleased | 1.0 | Added a cross-reference to LutaML Profile 1 for language profiles and interchange; editorial only.
 |===
 
 [[rs3001-conformance]]

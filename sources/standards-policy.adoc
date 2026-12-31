@@ -48,6 +48,7 @@ https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
 | Date | Edition | Change
 
 | Unreleased | 1.0 | Initial working draft of the specification family governance policy.
+| Unreleased | 1.0 | Added LutaML Profile 1 to the scope, normative references, terms, and compatibility matrix.
 |===
 
 == Scope
@@ -62,6 +63,7 @@ This policy applies to the LutaML specification family in this repository:
 * RS 3006 -- LutaML XML Namespaces
 * RS 3007 -- LutaML Model Evolution
 * RS 3010 -- LutaML LML declarations
+* LutaML Profile 1 -- LutaML Language Profiles and Interchange
 
 It also applies to the accompanying technical report
 https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1], *Lens Laws,
@@ -87,6 +89,7 @@ policy governs the versioning of the *specifications themselves*.
 * RS 3006 -- LutaML XML Namespaces
 * RS 3007 -- LutaML Model Evolution
 * RS 3010 -- LutaML LML declarations
+* LutaML Profile 1 -- LutaML Language Profiles and Interchange
 * LutaML TR 1 -- Lens Laws, Canonical Identity and Conformance Semantics
 * https://github.com/lutaml/lutaml-testsuite[`lutaml/lutaml-testsuite`] --
   the cross-runtime conformance corpus and runners
@@ -154,6 +157,18 @@ the specification editions that the runtime release implements
 
 a syntax, API, or behaviour added by an implementation beyond the normative
 provisions of a specification edition
+
+=== language profile
+
+a named, versioned set of language-specific constructs (for example Primmel
+or Selagraph) expressed as a canonical LML profile model and manifest under a
+reserved namespace; defined in LutaML Profile 1
+
+=== profile manifest
+
+a canonical LML instance of the class `<prefix>::Profile` that carries a
+language profile's name, version, namespace, URI, optional evaluator, and
+construct list; defined in LutaML Profile 1
 
 [[policy-editions]]
 == Edition lifecycle
@@ -536,6 +551,13 @@ The compatibility matrix for the current document family is:
 | `draft`
 | none recorded
 | LML declarations specs; LML conformance corpora
+
+| LutaML Profile 1
+| 1.0
+| `working-draft`
+| `draft`
+| not applicable
+| Profile fixture corpus and profile contract validation pipeline
 
 | LutaML Policy 1
 | 1.0

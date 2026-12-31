@@ -19,6 +19,7 @@ RS 3005:: *LutaML Model Collections* -- Specification for managing collections o
 RS 3006:: *LutaML XML Namespaces* -- Specification for XML namespaces used in LutaML
 RS 3007:: *LutaML Model Evolution* -- Specification for model, grammar, and corpus versioning and runtime evolution
 RS 3010:: *LutaML LML declarations* -- Reference for the declaration constructs of the LutaML Model Language
+LutaML Profile 1:: *LutaML Language Profiles and Interchange* -- Canonical LML profile and interchange contract for language profiles (Primmel and Selagraph) (working draft)
 LutaML Policy 1:: *Specification Family Governance, Editions and Conformance Policy* -- Proposed rules for editions, status, changelog, conformance traceability, extension, deprecation, and the machine-readable specification index (working draft)
 LutaML TR 1:: *Lens Laws, Canonical Identity and Conformance Semantics* -- Formalisation of the five lens laws, canonical identity, per-lane law profiles, and the conformance contract (working draft)
 
@@ -28,8 +29,8 @@ These specifications are written in Metanorma to generate standardized documenta
 ====
 As of 2026-12-31 no edition has been designated stable under LutaML Policy 1.
 Published editions (RS 3001 to RS 3007) are recorded as `legacy-published`, and
-working drafts (RS 3010, LutaML Policy 1, and LutaML TR 1) are recorded as
-`draft`.
+working drafts (RS 3010, LutaML Profile 1, LutaML Policy 1, and LutaML TR 1)
+are recorded as `draft`.
 ====
 
 == Document Structure
@@ -44,6 +45,7 @@ working drafts (RS 3010, LutaML Policy 1, and LutaML TR 1) are recorded as
 `xml-namespaces.adoc`::: XML Namespaces specification (RS 3006)
 `model-evolution.adoc`::: Model Evolution specification (RS 3007)
 `lml-declarations.adoc`::: LML declarations reference (RS 3010)
+`lml-profiles.adoc`::: LML profile and interchange contract (LutaML Profile 1)
 `standards-policy.adoc`::: Specification family governance policy (LutaML Policy 1)
 `lens-laws.adoc`::: Lens laws and canonical identity report (LutaML TR 1)
 
@@ -51,7 +53,8 @@ working drafts (RS 3010, LutaML Policy 1, and LutaML TR 1) are recorded as
 `spec-index.schema.json`:: JSON Schema for `spec-index.json`.
 `tools/validate_docs.py`:: Standard-library validation of the specification index, source headers, anchors, cross-references, cross-document links, and evidence identifiers.
 `tools/lens_laws_check.py`:: Exhaustive finite-model check of the lens laws and their declared opt-out profiles.
-`tools/fixtures/`:: Finite-model profiles, opt-out clause snapshot, and expected law outcomes.
+`tools/profile_contract_check.py`:: Validation of the profile contract fixtures: manifests, reserved namespaces, requirements, canonical invariants, and unknown-profile diagnostic.
+`tools/fixtures/`:: Finite-model profiles, opt-out clause snapshot, expected law outcomes, and the profile contract fixture corpus under `tools/fixtures/profiles/`.
 
 `_site/`::
 Generated documentation in multiple formats (HTML, PDF, XML, etc.)
@@ -119,6 +122,7 @@ run in the `validate` workflow:
 ----
 python3 tools/validate_docs.py
 python3 tools/lens_laws_check.py
+python3 tools/profile_contract_check.py
 ----
 
 `tools/validate_docs.py` checks the specification index against every source
@@ -127,7 +131,10 @@ anchor uniqueness, internal cross-references, cross-document links to the
 published site, evidence identifiers, changelog consistency, and the required
 status and conformance sections. `tools/lens_laws_check.py` checks the finite
 model of the lens laws against the declared profile expectations and the
-opt-out clause snapshot.
+opt-out clause snapshot. `tools/profile_contract_check.py` checks the profile
+contract fixture corpus against the reserved namespaces, manifest fields,
+requirement and namespace declarations, canonical-form invariants, grammar
+invariance, and the unknown-profile preservation/execution-refusal diagnostic.
 
 == License
 
