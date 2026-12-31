@@ -2430,7 +2430,7 @@ implementation surfaces explicitly marked `non-normative`.
 | Serialization lens laws for parsed and emitted documents (GetPut, PutGet,
   PutPut, EditAwarePut, ComplementStability)
 | LutaML TR 1
-| `E-SOTA-LAWS`, `E-SOTA-RUST-LAWS`
+| `E-LENS-LAWS`, `E-LENS-RUST-LAWS`
 | executable; Rust canonical identity covers KV and XML plan lanes
 
 | RS3001-N1

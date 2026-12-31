@@ -1,15 +1,15 @@
 {
   "snapshot_version": 1,
-  "description": "Snapshot of the SOTA Rung 2 lens-law opt-out vocabulary and declarations from lutaml/lutaml. The finite-model checker validates profile clauses against this snapshot.",
+  "description": "Snapshot of the editing-rung lens-law opt-out vocabulary and declarations from lutaml/lutaml. The finite-model checker validates profile clauses against this snapshot.",
   "provenance": {
     "repository": "https://github.com/lutaml/lutaml",
-    "revision": "f58b3e3ce87f1a995807e5d66524782d39651053",
-    "date": "2026-12-27",
+    "revision": "57a0fc5a867379311d13119604048b5ce76a4724",
+    "date": "2027-01-01",
     "files": {
-      "spec/sota/support/lens_laws.rb": "sha256:1a41f31d944ce32cfdadd8cd03614686ed3c2b9ba6c7c23a54337537910151eb",
-      "spec/sota/support/lens_laws_shapes.rb": "sha256:aa72290fbe4742a00344c214c5c119dfce1b481a02a8f17dbd609976cae3a7fa",
-      "spec/sota/lens_laws_spec.rb": "sha256:e796a03d8a216b6172d65ef7daadf43bfab22be0d1654735044fc803bcccc916",
-      "spec/sota/lens_laws_machinery_spec.rb": "sha256:cc5e20f9df0797a3dd15f0bceccfc4ef9a3f7f8c97f97e2fa646d5cd7072c77b",
+      "spec/lens/support/lens_laws.rb": "sha256:fedcd2f5fc697b859927b178293b1d20937967acef2d89d019ecb8fec017c378",
+      "spec/lens/support/lens_laws_shapes.rb": "sha256:431183adb496936ca7996e42310aa689d789ba18be801fb0ea0f6fcddce4736f",
+      "spec/lens/lens_laws_spec.rb": "sha256:46c485b9b03df77e33f866ff40367d3fb719f98671a43058763cb61f793adf05",
+      "spec/lens/lens_laws_machinery_spec.rb": "sha256:3aaa1225092aa0046ecbc32085af2a7fbc8fc2cb2bfc4dc6ba703bba97d44a18",
       "spec/lml/lutaml/lml/property_laws_spec.rb": "sha256:9bee18d1e631e616c781f1b3814fb5ee7349cb66227ee602839f79b1a2bc5a5c"
     }
   },
