@@ -1,0 +1,364 @@
+{
+  "snapshot_version": 1,
+  "description": "Snapshot of the SOTA Rung 2 lens-law opt-out vocabulary and declarations from lutaml/lutaml. The finite-model checker validates profile clauses against this snapshot.",
+  "provenance": {
+    "repository": "https://github.com/lutaml/lutaml",
+    "revision": "f58b3e3ce87f1a995807e5d66524782d39651053",
+    "date": "2026-12-27",
+    "files": {
+      "spec/sota/support/lens_laws.rb": "sha256:1a41f31d944ce32cfdadd8cd03614686ed3c2b9ba6c7c23a54337537910151eb",
+      "spec/sota/support/lens_laws_shapes.rb": "sha256:aa72290fbe4742a00344c214c5c119dfce1b481a02a8f17dbd609976cae3a7fa",
+      "spec/sota/lens_laws_spec.rb": "sha256:e796a03d8a216b6172d65ef7daadf43bfab22be0d1654735044fc803bcccc916",
+      "spec/sota/lens_laws_machinery_spec.rb": "sha256:cc5e20f9df0797a3dd15f0bceccfc4ef9a3f7f8c97f97e2fa646d5cd7072c77b",
+      "spec/lml/lutaml/lml/property_laws_spec.rb": "sha256:9bee18d1e631e616c781f1b3814fb5ee7349cb66227ee602839f79b1a2bc5a5c"
+    }
+  },
+  "clauses": {
+    "comment_dropped": {
+      "text": "The lane does not model comments, so put omits them.",
+      "fallback": "check_comment_dropped"
+    },
+    "processing_instruction_dropped": {
+      "text": "The lane does not model processing instructions, so put omits them.",
+      "fallback": "check_processing_instruction_dropped"
+    },
+    "unmodeled_element_dropped": {
+      "text": "The lane has no rule for this element, so put omits it.",
+      "fallback": "check_unmodeled_element_dropped"
+    },
+    "mixed_text_dropped": {
+      "text": "The lane does not model this text node, so put omits it.",
+      "fallback": "check_mixed_text_dropped"
+    },
+    "element_order_normalized": {
+      "text": "The lane emits mapped children in mapping order rather than input order.",
+      "fallback": "check_element_order_normalized"
+    },
+    "empty_omitted": {
+      "text": "An explicitly empty mapped value is omitted on put.",
+      "fallback": "check_empty_omitted"
+    },
+    "nil_omitted": {
+      "text": "An explicitly nilled mapped element is omitted on put.",
+      "fallback": "check_nil_omitted"
+    },
+    "absent_materialized": {
+      "text": "An absent mapped value is materialized in its canonical form on put.",
+      "fallback": "check_absent_materialized"
+    },
+    "state_mark_normalized": {
+      "text": "An absent-value mark changes across put/get while the value survives.",
+      "fallback": "check_state_mark_normalized"
+    },
+    "wildcard_capture_only": {
+      "text": "map_any_element captures unclaimed children but does not re-emit them.",
+      "fallback": "check_wildcard_capture_only"
+    },
+    "singular_overflow_first_wins": {
+      "text": "A tolerant singular keeps the first occurrence and drops later ones.",
+      "fallback": "check_singular_overflow_first_wins"
+    },
+    "when_attribute_unmatched_dropped": {
+      "text": "A discriminator occurrence no when_attribute row covers is dropped.",
+      "fallback": "check_when_attribute_unmatched_dropped"
+    },
+    "unmodeled_key_dropped": {
+      "text": "A key-value lane has no mapping for an input key, so put omits it.",
+      "fallback": "check_unmodeled_key_dropped"
+    },
+    "kv_null_omitted": {
+      "text": "A default key-value mapping omits explicitly null values on put.",
+      "fallback": "check_kv_null_omitted"
+    },
+    "kv_empty_omitted": {
+      "text": "A default key-value mapping omits empty values on put.",
+      "fallback": "check_kv_empty_omitted"
+    },
+    "content_child_text_array": {
+      "text": "Child nodes inside map_content flatten into the content text (and may parse as an array).",
+      "fallback": "check_content_child_text_array"
+    },
+    "processing_instruction_unreadable": {
+      "text": "The lane serializes processing instructions but does not parse them back.",
+      "fallback": "check_processing_instruction_unreadable"
+    },
+    "mixed_absent_content_edit_unprojected": {
+      "text": "Editing mixed content from an absent text position is dropped by the stale element order.",
+      "fallback": "check_mixed_absent_content_edit_unprojected"
+    }
+  },
+  "used_clauses": [
+    "processing_instruction_dropped",
+    "element_order_normalized",
+    "empty_omitted",
+    "nil_omitted",
+    "absent_materialized",
+    "state_mark_normalized",
+    "wildcard_capture_only",
+    "singular_overflow_first_wins",
+    "when_attribute_unmatched_dropped",
+    "kv_null_omitted",
+    "kv_empty_omitted",
+    "content_child_text_array",
+    "mixed_absent_content_edit_unprojected"
+  ],
+  "policies": [
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "content",
+      "feature": "comment_inside",
+      "law": "get_put",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "content",
+      "feature": "comment_inside",
+      "law": "complement_stability",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "content",
+      "feature": "unknown_inside",
+      "law": "get_put",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "content",
+      "feature": "unknown_inside",
+      "law": "put_get",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "content",
+      "feature": "unknown_inside",
+      "law": "complement_stability",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "pi_inside",
+      "law": "get_put",
+      "clause": "processing_instruction_dropped"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "pi_inside",
+      "law": "complement_stability",
+      "clause": "processing_instruction_dropped"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "reordered",
+      "law": "get_put",
+      "clause": "element_order_normalized"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "interleaved",
+      "law": "get_put",
+      "clause": "element_order_normalized"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "empty_scalar",
+      "law": "get_put",
+      "clause": "empty_omitted"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "empty_scalar",
+      "law": "put_get",
+      "clause": "empty_omitted"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "empty_scalar",
+      "law": "edit_aware_put",
+      "clause": "empty_omitted",
+      "exclude_shapes": ["plain_unordered"]
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "mixed_content",
+      "feature": "cdata",
+      "law": "edit_aware_put",
+      "clause": "mixed_absent_content_edit_unprojected"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "wildcard_sample",
+      "law": "put_get",
+      "clause": "wildcard_capture_only"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "wildcard_sample",
+      "law": "edit_aware_put",
+      "clause": "wildcard_capture_only"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "when_unmatched",
+      "law": "get_put",
+      "clause": "when_attribute_unmatched_dropped"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "when_unmatched",
+      "law": "complement_stability",
+      "clause": "when_attribute_unmatched_dropped"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_omitted_nilled",
+      "law": "get_put",
+      "clause": "absent_materialized"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_omitted_nilled",
+      "law": "put_get",
+      "clause": "absent_materialized"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_empty_plain",
+      "law": "get_put",
+      "clause": "empty_omitted"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_empty_plain",
+      "law": "put_get",
+      "clause": "empty_omitted"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_nil_blank",
+      "law": "get_put",
+      "clause": "nil_omitted"
+    },
+    {
+      "scope": "xml",
+      "engine": "any",
+      "shape": "any",
+      "feature": "states_nil_blank",
+      "law": "put_get",
+      "clause": "state_mark_normalized"
+    },
+    {
+      "scope": "xml",
+      "engine": "nokogiri",
+      "shape": "content",
+      "feature": "comment_inside",
+      "law": "put_get",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "rexml",
+      "shape": "content",
+      "feature": "comment_inside",
+      "law": "put_get",
+      "clause": "content_child_text_array"
+    },
+    {
+      "scope": "xml",
+      "engine": "leptris",
+      "shape": "singular_tolerance",
+      "feature": "singular_duplicate",
+      "law": "get_put",
+      "clause": "singular_overflow_first_wins"
+    },
+    {
+      "scope": "xml",
+      "engine": "leptris",
+      "shape": "singular_tolerance",
+      "feature": "singular_duplicate",
+      "law": "complement_stability",
+      "clause": "singular_overflow_first_wins"
+    },
+    {
+      "scope": "kv",
+      "engine": "any",
+      "shape": "any",
+      "feature": "omitted_keys",
+      "law": "get_put",
+      "clause": "absent_materialized"
+    },
+    {
+      "scope": "kv",
+      "engine": "any",
+      "shape": "any",
+      "feature": "kv_null",
+      "law": "get_put",
+      "clause": "kv_null_omitted"
+    },
+    {
+      "scope": "kv",
+      "engine": "any",
+      "shape": "any",
+      "feature": "kv_empty",
+      "law": "get_put",
+      "clause": "kv_empty_omitted"
+    },
+    {
+      "scope": "kv",
+      "engine": "any",
+      "shape": "any",
+      "feature": "kv_empty",
+      "law": "put_get",
+      "clause": "kv_empty_omitted"
+    },
+    {
+      "scope": "kv",
+      "engine": "any",
+      "shape": "any",
+      "feature": "kv_empty",
+      "law": "edit_aware_put",
+      "clause": "kv_empty_omitted"
+    }
+  ]
+}
