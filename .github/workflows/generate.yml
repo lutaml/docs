@@ -46,6 +46,7 @@ jobs:
       - name: Publish machine-readable specification index
         run: |
           site="_site"
+          mkdir -p "$site"
           cp spec-index.json spec-index.schema.json "$site/"
           test -f "$site/spec-index.json"
 
