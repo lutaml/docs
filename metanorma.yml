@@ -10,6 +10,8 @@ metanorma:
       - sources/model-register.adoc
       - sources/model-evolution.adoc
       - sources/xml-namespaces.adoc
+      - sources/standards-policy.adoc
+      - sources/lens-laws.adoc
 
   collection:
     organization: "LutaML"

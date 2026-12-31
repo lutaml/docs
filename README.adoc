@@ -1,6 +1,7 @@
 = LutaML Specifications
 
 image:https://github.com/lutaml/docs/workflows/generate/badge.svg["Build Status", link="https://github.com/lutaml/docs/actions?query=workflow%3Agenerate"]
+image:https://github.com/lutaml/docs/workflows/validate/badge.svg["Validation Status", link="https://github.com/lutaml/docs/actions/workflows/validate.yml"]
 
 This document is available in its rendered forms here:
 
@@ -8,31 +9,68 @@ This document is available in its rendered forms here:
 
 == Introduction
 
-This repository contains the official specifications for the LutaML framework, a comprehensive suite of tools for model-driven development. The specifications include:
+This repository contains the specifications for the LutaML framework, a comprehensive suite of tools for model-driven development. The specification family includes:
 
 RS 3001:: *LutaML Language* -- Specification for defining LutaML syntax and semantics
 RS 3002:: *LutaML Path* -- A query language for navigating and querying LutaML Models and their instances
-RS 3004:: *Model Register* -- Framework for model registration and discovery
-RS 3005:: *Model Collection* -- Specification for managing collections of model instances with serialization capabilities
-RS 3003:: *Model Transform* -- Specification for model transformation and mapping operations
-RS 3006:: *XML Namespaces* -- Specification for XML namespaces used in LutaML
+RS 3003:: *LutaML Transforms* -- Specification for model transformation and mapping operations
+RS 3004:: *LutaML Model Register* -- Framework for model registration and discovery
+RS 3005:: *LutaML Model Collections* -- Specification for managing collections of model instances with serialization capabilities
+RS 3006:: *LutaML XML Namespaces* -- Specification for XML namespaces used in LutaML
+RS 3007:: *LutaML Model Evolution* -- Specification for model, grammar, and corpus versioning and runtime evolution
+RS 3010:: *LutaML LML declarations* -- Reference for the declaration constructs of the LutaML Model Language
+LutaML Policy 1:: *Specification Family Governance, Editions and Conformance Policy* -- Proposed rules for editions, status, changelog, conformance traceability, extension, deprecation, and the machine-readable specification index (working draft)
+LutaML TR 1:: *Lens Laws, Canonical Identity and Conformance Semantics* -- Formalisation of the five lens laws, canonical identity, per-lane law profiles, and the conformance contract (working draft)
 
-These specifications are written in Metanorma to generate standardized documentation in multiple formats.
+These specifications are written in Metanorma to generate standardized documentation in multiple formats. The machine-readable status, edition, changelog, and conformance evidence of every document is published in `spec-index.json`.
+
+[NOTE]
+====
+As of 2026-12-31 no edition has been designated stable under LutaML Policy 1.
+Published editions (RS 3001 to RS 3007) are recorded as `legacy-published`, and
+working drafts (RS 3010, LutaML Policy 1, and LutaML TR 1) are recorded as
+`draft`.
+====
 
 == Document Structure
 
 `sources/`:: source files for LutaML specifications in Metanorma format.
 
-`lutaml-lang.adoc`::: LutaML Language specification
-`lutaml-path.adoc`::: LutaML Path specification
-`model-collection.adoc`::: Model Collection specification
-`model-register.adoc`::: Model Register specification
-`model-transform.adoc`::: Model Transform specification
-`xml-namespaces.adoc`::: XML Namespaces
+`lutaml-lang.adoc`::: LutaML Language specification (RS 3001)
+`lutaml-path.adoc`::: LutaML Path specification (RS 3002)
+`model-transform.adoc`::: LutaML Transforms specification (RS 3003)
+`model-register.adoc`::: Model Register specification (RS 3004)
+`model-collection.adoc`::: Model Collections specification (RS 3005)
+`xml-namespaces.adoc`::: XML Namespaces specification (RS 3006)
+`model-evolution.adoc`::: Model Evolution specification (RS 3007)
+`lml-declarations.adoc`::: LML declarations reference (RS 3010)
+`standards-policy.adoc`::: Specification family governance policy (LutaML Policy 1)
+`lens-laws.adoc`::: Lens laws and canonical identity report (LutaML TR 1)
 
+`spec-index.json`:: Machine-readable specification index: document headers, editions, status, changelog, conformance evidence identifiers, and the evidence catalogue.
+`spec-index.schema.json`:: JSON Schema for `spec-index.json`.
+`tools/validate_docs.py`:: Standard-library validation of the specification index, source headers, anchors, cross-references, cross-document links, and evidence identifiers.
+`tools/lens_laws_check.py`:: Exhaustive finite-model check of the lens laws and their declared opt-out profiles.
+`tools/fixtures/`:: Finite-model profiles, opt-out clause snapshot, and expected law outcomes.
 
 `_site/`::
 Generated documentation in multiple formats (HTML, PDF, XML, etc.)
+
+== Specification Status, Changelog, and Conformance
+
+Every specification carries two metadata sections:
+
+* *Edition status and history* records the header status, the edition, the
+  stabilisation status under LutaML Policy 1, and the changelog of the
+  document;
+* *Conformance* defines the conformance classes of the edition and traces each
+  requirement group to an evidence identifier in `spec-index.json`, or records
+  an explicit gap or non-normative classification.
+
+The shared round-trip and canonical-identity laws are defined in LutaML TR 1
+(`sources/lens-laws.adoc`). The governance rules, edition lifecycle, and
+runtime edition declaration format are defined in LutaML Policy 1
+(`sources/standards-policy.adoc`).
 
 == Building the Documentation
 
@@ -68,6 +106,28 @@ The build process generates documentation in multiple formats:
 * PDF -- Print-ready format
 * XML -- Machine-readable format
 * RXL -- Relaton XML bibliographic format
+
+The build also publishes `spec-index.json` and `spec-index.schema.json` at the
+root of the generated site.
+
+== Validating the Documentation
+
+The lightweight validation checks use only the Python standard library and
+run in the `validate` workflow:
+
+[source,sh]
+----
+python3 tools/validate_docs.py
+python3 tools/lens_laws_check.py
+----
+
+`tools/validate_docs.py` checks the specification index against every source
+header, the `metanorma.yml` source list, the README document list, explicit
+anchor uniqueness, internal cross-references, cross-document links to the
+published site, evidence identifiers, changelog consistency, and the required
+status and conformance sections. `tools/lens_laws_check.py` checks the finite
+model of the lens laws against the declared profile expectations and the
+opt-out clause snapshot.
 
 == License
 

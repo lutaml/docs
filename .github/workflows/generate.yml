@@ -43,6 +43,12 @@ jobs:
           # one deployed as "github-pages".
           artifact-name: site-base
 
+      - name: Publish machine-readable specification index
+        run: |
+          site="_site"
+          cp spec-index.json spec-index.schema.json "$site/"
+          test -f "$site/spec-index.json"
+
       - name: Add legacy /docs tutorial redirects
         run: |
           # The generated site lives in the action's output-dir (default _site).
