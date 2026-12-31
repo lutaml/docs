@@ -1068,3 +1068,103 @@ This tutorial demonstrated:
 The progression shows how model registers enable flexible and maintainable
 model configurations that can adapt to different requirements while maintaining
 model consistency.
+
+[[rs3004-status]]
+== Edition status and history
+
+This document is RS 3004, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-20. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3004` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-20 | 1.0 | Initial publication and repository import.
+| 2025-05-07 | 1.0 | Fixed misaligned diagrams.
+| 2026-10-05 | 1.0 | Updated model register content for lutaml-model#347.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3004-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3004, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+
+=== Conformance classes
+
+RS 3004 Register:: registers models and model trees, resolves model classes and
+paths, and performs dynamic attribute, subtree, and type substitutions.
+RS 3004 Global register:: registers, looks up, and removes named model
+registers.
+RS 3004 Mixed-version register:: constructs version-consistent or mixed-version
+model trees and instantiates dependent classes through the selected register.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3004-R1
+| Model register architecture, registration of individual models and model
+  trees, and model resolution
+| Principles of model registers; Model registration; Model resolution
+| `E-RS3004-REGISTER`
+| executable
+
+| RS3004-R2
+| Global register registration, lookup, removal, and global context fallback
+| Global register
+| `E-RS3004-GLOBAL`
+| executable
+
+| RS3004-R3
+| Mixed-version model trees
+| Mixed-version model trees
+| `E-RS3004-REGISTER`, `E-RS3004-INTEGRATION`
+| executable
+
+| RS3004-R4
+| Dynamic modifications: single and global attribute type substitution,
+  subtree replacement, and attribute modification
+| Dynamic modifications
+| `E-RS3004-REGISTER`, `E-RS3004-INTEGRATION`
+| executable
+
+| RS3004-R5
+| Register-aware attribute definitions, model import, and unregistered
+  context resolution
+| Model resolution; Register-aware attribute definitions; Implementation
+  details
+| `E-RS3004-REGISTER`, `E-RS3004-INTEGRATION`
+| executable
+
+| RS3004-R6
+| LML-generated model register selection and type substitution
+| Implementation extension; not specified in this edition
+| `E-RS3004-RS-REGISTER`
+| partial (Rust generated-code round trips exercise register selection and
+  replacement mappings; no shared cross-runtime register corpus exists)
+
+|===
+
+=== Recorded gaps
+
+* No shared `lutaml-testsuite` corpus exercises model registers; all evidence
+  is repository-local test code.
+* The Rust register resolution test covers LML-generated register selection and
+  type substitution, not the Ruby model register API.

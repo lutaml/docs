@@ -254,3 +254,137 @@ class Ceramic {
 }
 ----
 ====
+
+[[rs3010-status]]
+== Edition status and history
+
+This document is RS 3010, Edition 1.0. Its document header records the status
+`working-draft` and no publication date. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `draft`: the edition has not been published, and no
+stabilisation review or approval record has been recorded for it in this
+repository as of 2026-12-31. This document must not be cited as a stable
+edition approved under that policy. The machine-readable record is the
+`RS 3010` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2026-10-05 | 1.0 | Initial working draft of the LML declarations reference.
+| 2026-10-07 | 1.0 | Documented operation semantics and fixed source line wrapping.
+| 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3010-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3010, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+The serialization round-trip laws that apply to compiled models are defined in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+The implementation originally released as `lutaml-lml` 0.1.8 is now part of the
+`lutaml` gem (`Lutaml::Lml`); the evidence identifiers below refer to the
+current `lutaml/lutaml` repository.
+
+=== Conformance classes
+
+RS 3010 Compiler:: compiles the declaration constructs of this document into
+the host model and mapping structures, including grammar-backed formats and
+table-driven enums.
+RS 3010 Runtime binding:: binds derived fields to grammar artifact
+specifications and exposes the declared formats and enum payloads.
+RS 3010 Structural metadata:: preserves operations and their declarations as
+structural metadata without executable semantics.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3010-R1
+| Serialization mapping declarations: sibling and embedded `mapping` blocks,
+  target formats, `map`, `map_key`, `map_value`, XML mapping rules, and
+  namespace resolution
+| Serialization mappings; Mapping blocks
+| `E-RS3010-DECLARATIONS`, `E-RS3010-GRAMMAR`, `E-RS3010-CONFORMANCE`
+| executable
+
+| RS3010-R2
+| Instance-type override (`isa`)
+| Instance-type override (`isa`)
+| `E-RS3010-DECLARATIONS`
+| executable
+
+| RS3010-R3
+| Attribute defaults and nil policy (`default`, `render_nil`)
+| Attribute defaults and nil policy
+| `E-RS3010-DECLARATIONS`, `E-TESTSUITE-LML-PRESERVATION`
+| executable, vector
+
+| RS3010-R4
+| Derived fields (`derive`): declaration parsing and binding to grammar
+  artifact derive specifications
+| Derived fields
+| `E-RS3010-DECLARATIONS`
+| executable (the declaration construct is tested; computation is bound by the
+  grammar artifact and is not defined by LML)
+
+| RS3010-R5
+| Grammar-backed string formats: `string_format`, artifact and root
+  resolution, and registration in the format registry
+| Grammar-backed string formats
+| `E-RS3010-DECLARATIONS`, `E-RS3010-GRAMMAR`
+| executable
+
+| RS3010-R6
+| Enum member payloads and table-driven enum expansion and validation
+| Enum member payloads; Table-driven enums
+| `E-RS3010-DECLARATIONS`, `E-RS3010-CONFORMANCE`
+| executable
+
+| RS3010-R7
+| Operations as structural metadata with no executable semantics
+| Operations
+| `E-RS3010-DECLARATIONS`, `E-RS3010-CONFORMANCE`
+| executable
+
+| RS3010-R8
+| Cross-runtime LML conformance replay and portable interop
+| Whole document
+| `E-RS3010-CONFORMANCE`, `E-TESTSUITE-LML-CORE`, `E-TESTSUITE-LML-PARITY`,
+  `E-TESTSUITE-LML-PRESERVATION`, `E-TESTSUITE-LML-RAW`,
+  `E-TESTSUITE-LML-SHOP`, `E-TESTSUITE-LML-KV`
+| partial (the Ruby, Rust, Python, and Node runners replay the shop,
+  key-value model, and portable interop fixtures; the core, parity,
+  preservation, float, and refusal corpora are pinned and replayed by
+  repository-local suites)
+
+| RS3010-N1
+| LML-to-Ruby source generation and XSD import
+| Implementation surface; not specified in this edition
+| `E-RS3010-GENERATION`
+| non-normative
+
+|===
+
+=== Recorded gaps
+
+* The shared `lutaml-testsuite` runners replay only the shop, key-value model,
+  and portable interop fixtures; the core, parity, preservation, float, and
+  refusal corpora are pinned and replayed by repository-local Ruby and Rust
+  suites.
+* Derived-field computation is bound by the grammar artifact and is not
+  specified by LML, so only the declaration and binding surface is traced.
+* LML-to-Ruby source generation and XSD import are implementation surfaces and
+  are classified as non-normative in this edition.

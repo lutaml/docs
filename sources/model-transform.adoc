@@ -2017,3 +2017,107 @@ The transformed data looks like this.
   clay_type: "Earthenware"
   glaze: "Gold"
 ----
+
+[[rs3003-status]]
+== Edition status and history
+
+This document is RS 3003, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-20. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3003` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-20 | 1.0 | Initial publication and repository import.
+| 2025-02-25 | 1.0 | Updated value, model-value, and model-model transformation documentation.
+| 2026-10-07 | 1.0 | Fixed source line wrapping.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3003-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3003, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+
+=== Conformance classes
+
+RS 3003 Value transform:: defines and applies transforms over individual
+attribute values.
+RS 3003 Model transform:: defines and applies transforms over model structures
+and nested mappings in the declared direction or directions.
+RS 3003 Collection transform:: maps collections to and from models, including
+splitting and joining transformations.
+
+A bidirectional transform claim states whether reversibility is obtained from
+a simple bidirectional `transform` block, an explicit `reverse_transform`
+block, or not at all.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3003-R1
+| Transform architecture, source and target models, and directionality
+| Principles in transformations; Directionality
+| `E-RS3003-TRANSFORM`
+| executable
+
+| RS3003-R2
+| Model transform base requirements and mapping rules: direct mapping,
+  attribute renaming, and value transformation mapping
+| Model transforms; Model mapping rules
+| `E-RS3003-TRANSFORM`, `E-RS3003-VALUE`
+| executable
+
+| RS3003-R3
+| Value transforms: structure, value-to-value conversion, and application
+| Value transforms
+| `E-RS3003-VALUE`
+| executable
+
+| RS3003-R4
+| Nested transforms: nested attribute mapping, value-to-value, cross
+  model-value, and model-to-model transformations
+| Nested transforms
+| `E-RS3003-TRANSFORM`, `E-RS3003-VALUE`
+| executable
+
+| RS3003-R5
+| Collection transforms: models to models, splitting into a collection, and
+  joining a collection into an attribute
+| Collection transforms
+| `E-RS3003-TRANSFORM`, `E-RS3003-VALUE`
+| executable
+
+| RS3003-R6
+| Format transformation integration and LML transform application
+| Model transformation patterns; implementation cross-reference
+| `E-RS3003-FORMAT`, `E-RS3003-LML`
+| executable
+
+|===
+
+=== Recorded gaps
+
+* No formal lens-law profile is assigned to bidirectional transforms in this
+  edition. The `reverse_transform` behaviour is exercised by the local
+  transform specs, but no shared cross-runtime vector or `PutGet`-style
+  transform law is recorded in `lutaml-testsuite`.
+* All transform evidence is repository-local Ruby test code; no Rust, Python,
+  or Node transform corpus exists.

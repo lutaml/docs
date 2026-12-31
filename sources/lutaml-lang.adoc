@@ -1909,6 +1909,7 @@ class StudioCollection < Collection {
 
 
 
+[[instance_representation]]
 == Instance representation
 
 === Instance
@@ -2293,6 +2294,150 @@ admissible; it does not emit a bare word outside the predicate.
 The corresponding corpus fixtures are `24_null_and_empty.lml` (the
 lattice), `25_string_escapes.lml` (the escape algebra and padding), and
 `26_quoted_keys.lml` (key and value symmetry), under
-`spec/fixtures/rs3001/` in the lutaml-lml repository. The executable laws
-are L1 (value fidelity), L2 (key fidelity), L3 (document semantics), and
-L4 (idempotence) in `spec/lutaml/lml/property_laws_spec.rb`.
+`spec/lml/fixtures/rs3001/` in the lutaml/lutaml repository. The executable
+laws are L1 (value fidelity), L2 (key fidelity), L3 (document semantics),
+L4 (idempotence), and L5 (transfer text identity) in
+`spec/lml/lutaml/lml/property_laws_spec.rb`.
+
+[[rs3001-status]]
+== Edition status and history
+
+This document is RS 3001, Edition 1.0. Its document header records the status
+`published` and the publication date 2024-03-10. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3001` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2024-03-10 | 1.0 | Initial publication.
+| 2025-02-20 | 1.0 | Imported into the Metanorma specification repository.
+| 2025-02-21 | 1.0 | Documentation update.
+| 2025-05-08 | 1.0 | Corrected a stray Ruby code example.
+| 2026-10-05 | 1.0 | Modernized the Serialization section and documented serialization mappings.
+| 2026-10-06 | 1.0 | Defined comments as lexical trivia.
+| 2026-10-07 | 1.0 | Documented declaration modifiers and fixed source line wrapping.
+| 2026-10-10 | 1.0 | Specified string escapes, empty-string presence, the null literal, and null as a value in every value position.
+| 2026-10-20 | 1.0 | Added the informative canonical form, the formal value-semantics annex, and the language-version prologue.
+| 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3001-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3001, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+The shared round-trip and canonical-identity laws are defined in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+=== Conformance classes
+
+RS 3001 Parser:: parses LML documents and rejects documents that violate the
+syntax and validation rules.
+RS 3001 Formatter:: renders a parsed document in the canonical form of this
+edition.
+RS 3001 Transfer:: preserves document semantics across the JSON, YAML, XML, and
+canonical LML transfer forms.
+RS 3001 Syntax:: performs LML-to-model compilation and instance handling over
+the constructs of this edition.
+
+A conforming implementation claims one or more of these classes and states the
+edition, the claimed classes, and the evidence relied upon. Clauses not listed
+in the table below are definitional, explanatory, or examples, or are
+implementation surfaces explicitly marked `non-normative`.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3001-R1
+| Core syntax and lexical forms: declarations, arguments, blocks, modifiers,
+  comments, string forms
+| Core syntax; Representable objects
+| `E-RS3001-FIXTURES`, `E-RS3001-SYNTAX`, `E-RS3001-CORPUS`
+| executable
+
+| RS3001-R2
+| Language-version prologue handling, including the warning for a document
+  newer than the implemented grammar
+| Core syntax -> Language version
+| `E-RS3001-PROPERTY-LAWS`, `E-RS3001-TRANSFER`
+| partial (prologue generation and transfer round trip are exercised; the
+  newer-version warning has no dedicated executable test recorded)
+
+| RS3001-R3
+| Value semantics: absent, null, and present-empty states; escape algebra;
+  padding; key and value symmetry
+| Annex: Value semantics; Core syntax -> String values
+| `E-RS3001-FIXTURES`, `E-RS3001-PROPERTY-LAWS`, `E-TESTSUITE-LML-PRESERVATION`
+| executable, vector
+
+| RS3001-R4
+| Document semantics, canonical rendering determinism, and canonical
+  idempotence
+| Canonical form; Representable objects
+| `E-RS3001-PROPERTY-LAWS`, `E-TESTSUITE-LML-SHOP`
+| executable, vector
+
+| RS3001-R5
+| Transfer equivalence across JSON, YAML, XML, and canonical LML
+| Serialization; Instance representation
+| `E-RS3001-TRANSFER`, `E-RS3001-PROPERTY-LAWS`, `E-TESTSUITE-LML-SHOP`,
+  `E-TESTSUITE-LML-PARITY`, `E-TESTSUITE-LML-CORE`, `E-TESTSUITE-LML-RAW`
+| executable; parity and core vectors are pinned and replayed by the Ruby
+  suite, while the shared testsuite runners replay the shop and portable
+  interop fixtures
+
+| RS3001-R6
+| Validation rules: mandatory attributes, types, unique names, reference
+  validity, and acyclicity
+| Validation rules
+| `E-RS3001-VALIDATOR`, `E-TESTSUITE-LML-PRESERVATION`
+| executable, vector
+
+| RS3001-R7
+| Serialization declarations and XML and key-value mapping interpretation
+| Serialization
+| `E-RS3001-CORPUS`, `E-RS3001-TRANSFER`, `E-TESTSUITE-LML-CORE`
+| executable
+
+| RS3001-R8
+| Serialization lens laws for parsed and emitted documents (GetPut, PutGet,
+  PutPut, EditAwarePut, ComplementStability)
+| LutaML TR 1
+| `E-SOTA-LAWS`, `E-SOTA-RUST-LAWS`
+| executable; Rust canonical identity covers KV and XML plan lanes
+
+| RS3001-N1
+| Generated Ruby model source round trip
+| Implementation surface; informative in this edition
+| `E-RS3001-RUBY-SOURCE`
+| non-normative
+
+|===
+
+=== Recorded gaps
+
+* The warning for a newer declared language version is implemented in the
+  validator but has no dedicated executable test recorded.
+* The shared `lutaml-testsuite` runners replay the LML shop, key-value model,
+  and portable interop fixtures only; the core, parity, and preservation
+  corpora are pinned and replayed by the repository-local Ruby suite.
+* The LML transfer identity is checked for the JSON, YAML, and XML document
+  forms; no cross-runtime canonical-LML vector beyond the shop fixture is
+  executed by every runner.

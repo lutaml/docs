@@ -210,3 +210,107 @@ explicit; detection alone *accommodates* (routes), `evolve` *migrates*.
 * The source hash is never mutated.
 * Composed chains are the verified path: upcast then serialize yields a
   current-version document, and re-parse is idempotent.
+
+[[rs3007-status]]
+== Edition status and history
+
+This document is RS 3007, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-20. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3007` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+This document specifies the versioning of *models and grammars*. The edition
+and status rules for the specifications themselves are defined in LutaML
+Policy 1 and are a separate concern.
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-20 | 1.0 | Publication date recorded in the document header.
+| 2026-10-08 | 1.0 | Documented version surfaces, change levels, and co-release discipline.
+| 2026-10-23 | 1.0 | Added the document header and documented the runtime evolution DSL.
+| 2026-12-24 | 1.0 | Renamed lutaml-model references to lutaml.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3007-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3007, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+
+=== Conformance classes
+
+RS 3007 Model version:: implements the model schema version declaration and its
+recording on the parsed document.
+RS 3007 Runtime evolution:: declares runtime model versions and families,
+detects the version of an incoming key-value document, and applies the
+declared wire-level migration steps.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3007-R1
+| Version surfaces: grammar artifact, model schema, and conformance corpus;
+  co-release discipline
+| Version surfaces; Co-release discipline
+| `E-TESTSUITE-MANIFEST`
+| partial (the manifest pins source revisions and corpus SHA-256 digests; no
+  automated three-way model, corpus, and grammar version agreement check is
+  recorded)
+
+| RS3007-R2
+| Change levels: patch, minor, and major classification of model changes
+| Change levels
+| none recorded
+| gap (process classification; no executable check exists)
+
+| RS3007-R3
+| Model version declaration (`models <Name> version "x.y.z"`) and
+  `Document#model_versions`
+| Version declaration
+| `E-RS3007-MODELS-VERSION`
+| executable
+
+| RS3007-R4
+| Runtime version declaration, family detection, and `UnsupportedVersionError`
+| Runtime model evolution -> Version declaration; Version detection
+| `E-RS3007-EVOLUTION`
+| executable
+
+| RS3007-R5
+| Migration steps and evolve semantics: `wire_rename`, `wire_move`,
+  `wire_merge`, `wire_drop`, chain composition, non-mutation, and idempotent
+  re-parse
+| Migration steps; Scope and guarantees
+| `E-RS3007-EVOLUTION`
+| executable (the eleven evolution examples cover detection, steps, chains,
+  and non-mutation; XML structural moves are explicitly outside the wire-step
+  scope)
+
+|===
+
+=== Recorded gaps
+
+* No executable test classifies changes into the patch, minor, and major
+  levels; the classification is a process requirement.
+* The specification corpus version, model version, and grammar artifact
+  version are pinned separately in the testsuite manifest and the LML
+  fixtures, but no runner asserts their agreement before running.
+* XML structural moves are not covered by the runtime wire steps; the document
+  states this limitation and keeps XML structure through the parse complement.

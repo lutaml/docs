@@ -799,6 +799,122 @@ path.match?(["model", "std", "string"])   # => false
 These paths can be used to locate elements across UML model hierarchies, making
 it easier to reference and work with model elements programmatically.
 
+[[rs3002-status]]
+== Edition status and history
+
+This document is RS 3002, Edition 1.0. Its document header records the status
+`published` and the publication date 2025-02-20. Under
+https://www.lutaml.org/docs/documents/standards-policy.html[LutaML Policy 1],
+its stabilisation status is `legacy-published`: the edition was published
+before that policy was established, and no stabilisation review, approval
+record, or errata register has been recorded for it in this repository as of
+2026-12-31. This document must not be cited as a stable edition approved under
+that policy. The machine-readable record is the `RS 3002` entry in
+https://www.lutaml.org/docs/spec-index.json[`spec-index.json`].
+
+=== Changelog
+
+[cols="1,1,4",options="header"]
+|===
+| Date | Edition | Change
+
+| 2025-02-20 | 1.0 | Initial publication and repository import.
+| 2025-02-22 | 1.0 | Renumbered documents in the specification family.
+| 2026-10-07 | 1.0 | Fixed source line wrapping.
+| Unreleased | 1.0 | Added edition status and conformance traceability sections, corrected cross-reference anchors, and recorded evidence identifiers; editorial only.
+|===
+
+[[rs3002-conformance]]
+== Conformance
+
+This section defines the conformance classes and traceability record for
+RS 3002, Edition 1.0. Requirements are stated in the normative prose of this
+document; the table below indexes the requirement groups without restating
+them. The general conformance vocabulary, evidence kinds, and claim rules are
+defined in
+https://www.lutaml.org/docs/documents/standards-policy.html#policy-conformance[LutaML Policy 1].
+The path addressing used by edit-aware lens laws is referenced in
+https://www.lutaml.org/docs/documents/lens-laws.html[LutaML TR 1].
+
+=== Conformance classes
+
+RS 3002 Model path:: parses and resolves path expressions over LutaML model
+definitions.
+RS 3002 Instance path:: parses and resolves path expressions over instance
+data, including wildcard, pattern, and filter expressions.
+
+An implementation claims the model path class, the instance path class, or
+both. Implementation surfaces not described as requirements in this edition
+are listed separately and marked `non-normative`.
+
+=== Evidence and traceability
+
+[cols="1,2,2,4,1",options="header"]
+|===
+| ID | Requirement group | Normative source | Executable evidence | Status
+
+| RS3002-R1
+| Common path syntax: expressions, hierarchy separators, absolute and relative
+  paths, Unicode names
+| Common syntax; Path
+| `E-RS3002-PATH`
+| executable
+
+| RS3002-R2
+| Wildcard and pattern matching
+| Common syntax -> Wildcard matching; Pattern matching
+| `E-RS3002-PATH`
+| executable
+
+| RS3002-R3
+| Model-definition path resolution rules
+| LutaML path for model definitions; Resolution rules
+| `E-RS3002-PATH`, `E-RS3002-RESOLVER`
+| executable
+
+| RS3002-R4
+| Instance-data path querying, filtering, and resolution
+| LutaML path for instance data; Filtering; Resolution rules
+| `E-RS3002-PATH`, `E-RS3002-VIEW`
+| partial (concrete path querying is exercised; filter expressions, glob
+  patterns, and deep wildcards are outside the Rust graph path parser and are
+  recorded as `edit.path_filter_unsupported`)
+
+| RS3002-R5
+| Cross-runtime graph path parity (implementation extension surface)
+| Not specified in this edition; implementation extension
+| `E-RS3002-GRAPH-PARITY`, `E-TESTSUITE-GRAPH`
+| vector (pinned graph binding sequence and Ruby path parity fixtures are
+  consumed by the Rust graph tests; the shared testsuite runners do not replay
+  them)
+
+| RS3002-N1
+| Path-addressed views and compiled lenses
+| Ruby API; implementation surface
+| `E-RS3002-VIEW`
+| non-normative
+
+| RS3002-N2
+| Patch composition and its JSON wire format
+| Implementation surface; not specified in this edition
+| `E-RS3002-PATCH`
+| non-normative
+
+|===
+
+=== Recorded gaps
+
+* The Ruby API section notes that only the model-definition path syntax is
+  currently enabled; the instance-path syntax and filters are exercised by the
+  instance path tests and by the Rust concrete graph path, which does not
+  support `[a='1']`, `*`, or `**` filter and wildcard forms.
+* Views and patches are implementation surfaces documented in the
+  implementation repository and are not normative clauses of RS 3002 in this
+  edition.
+* The graph binding sequence and path parity fixtures pinned in
+  `lutaml-testsuite` are exercised by the Rust and Ruby suites, not by the
+  shared testsuite runners.
+
 == License
 
 Copyright Ribose.
